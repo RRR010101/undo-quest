@@ -152,6 +152,10 @@ textarea{font:16px/1.4 monospace;width:100%;min-height:84px;padding:6px 10px;bor
 .err{color:#ff8a8a;font-size:14px;min-height:1.4em;margin:0}
 #sParent .win{display:flex;flex-direction:column;gap:10px}
 #sParent label{font-size:14px;color:#cfd3ff}
+.voy{position:absolute;inset:0;z-index:8;display:none;background:#000;cursor:pointer}.voy.on{display:block}
+.voy canvas{width:100%;height:100%;display:block}
+.voyCap{position:absolute;top:14px;left:14px;right:14px;text-align:center;font-size:16px;line-height:1.5}.voyCap b{color:var(--gold);font-weight:400}
+.voySkip{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:13px;margin:0;text-shadow:2px 2px 0 #000,-1px -1px 0 #000}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -272,6 +276,7 @@ textarea{font:16px/1.4 monospace;width:100%;min-height:84px;padding:6px 10px;bor
     </div>
   </section>
 
+  <div class="voy" id="voy" aria-live="polite"><canvas class="px" id="voyC"></canvas><div class="win voyCap" id="voyCap"></div><p class="voySkip">タップで スキップ</p></div>
   <div class="dlg" id="dlg"><div class="win" id="dlgBody"></div></div>
 </div>
 
@@ -311,6 +316,9 @@ gem:["..kkkkk..",".kwcccck.","kwcccccck","kkkkkkkkk",".kccccck.","..kccck..","..
 pudding:["................","................","................","................","......kkkk......","....kddddddk....","...kdwddddddk...","...kggggggggk...","..kggkggggkggk..","..kggkggggkggk..","..kgggggggwggk..",".kggggkkkkggggk.",".kgggggggggggwk.","kyyyyyyyyyyyyyyk"],
 lolly:["...kkkk...","..kgwggk..",".kgggwggk.",".kgwgggwk.",".kggwgggk.","..kggggk..","...kkkk...","....hh....","....hh...."],
 gate:["...kkkkkk...","..krrrrrrk..",".kryyyyyyrk.","kryggggggyrk","krygbbbbgyrk","krygbwwbgyrk","krygbwwbgyrk","krygbbbbgyrk","krygbbbbgyrk","krygbbbbgyrk","krygbbbbgyrk","kkkkkkkkkkkk"],
+ship:["......k.......","......kk......","......kwk.....","......kwwk....","......kwrwk...","......kwwwwk..","......kkkkkkk.","......k.......","kkkkkkkkkkkkkk","knnnnnnnnnnnnk",".knnnnnnnnnnk.","..kkkkkkkkkk.."],
+hull:["kkkkkkkkkkkkkkkkkkkkkk","knnnnnnnnnnnnnnnnnnnnk",".knnnnwnnnnnnnnwnnnnk.","..knnnnnnnnnnnnnnnnk..","...kkkkkkkkkkkkkkkk..."],
+sail:["k...........","kk..........","kwk.........","kwwk........","kwwwk.......","kwwwwk......","kwrwwwk.....","kwrrwwwk....","kwwwwwwwk...","kwwwwwwwwk..","kwwwwwwwwwk.","kkkkkkkkkkkk","k...........","k...........","k..........."],
 tLolly:["..kkkk..",".kgwggk.","kggwgggk","kgwgggwk",".kggggk.","..kkkk..","...hh...","...hh..."],
 tTree:["..kkkk..",".kggggk.","kggwgggk","kggggggk",".kggggk.","..kkkk..","...hh...","...hh..."],
 tMtn:["...kk...","..kwwk..",".kwwook.",".koooook","koooooook","kooooook","kooooook","kkkkkkkk"]};
@@ -391,11 +399,11 @@ const exOf=(d,e,hard)=>{const x=EX[e];let m=Math.min(DUN[d].mult*(hard?2:1),3);i
 const exTxt=e=>`${e.n} ${e.c}${e.t==='rep'?'かい':'びょう'}`;
 const stagesOf=d=>DUN[d].areas.flatMap((a,ai)=>a.st.map(s=>({...s,a:ai})));
 const WORLDS=[
- {n:'はじまりの しま',sea:'#3a8ee8',pt:1,seed:11,land:(x,y,r)=>((x-5.5)/5.7)**2+((y-8.5)/8.7)**2<=0.88+(r-.5)*.22,locs:[{t:'shop',x:2,y:15},0,1,2,3,{t:'gate',to:1,x:8,y:2}],
+ {n:'はじまりの しま',sea:'#3a8ee8',pt:1,seed:11,land:(x,y,r)=>((x-5.5)/5.7)**2+((y-8.5)/8.7)**2<=0.88+(r-.5)*.22,locs:[{t:'shop',x:2,y:15},0,1,2,3,{t:'gate',to:1,x:10,y:2}],sky:'#7ac8ff',sky2:'#d0f0ff',
   tile:{w:'#3a8ee8',wl:'#8ac8ff',s:'#ecd890',sl:'#d0b870',g:'#5cbf4a',gl:'#4aa83c',p:'#e0bc78',pl:'#b8905a',tr:'tTree',trp:{g:'#2f8a34',w:'#6ccc4f'},mtp:{o:'#9a8a7a'},shop:{}}},
  {n:'おかしの くに スイーツランド',sea:'#f49ac2',pt:2,seed:29,
   land:(x,y,r)=>{if(y<=3&&(x===5||x===6))return false;const X=(x-5.5)/4.9,Y=(9.6-y)/6.9;return (X*X+Y*Y-1)**3-X*X*Y**3<(r-.5)*.06},
-  locs:[{t:'gate',to:0,x:5,y:15},{t:'shop',x:6,y:12},4,5,6,7],
+  locs:[{t:'gate',to:0,x:1,y:12},{t:'shop',x:6,y:12},4,5,6,7],sky:'#ffb0d8',sky2:'#fff0d8',
   tile:{w:'#f49ac2',wl:'#ffd6ea',s:'#f6dca0',sl:'#d8b070',g:'#a8e6c8',gl:'#88d0b0',p:'#9a6040',pl:'#6a3a1a',tr:'tLolly',trp:{g:'#ff7ab0',w:'#ffffff',h:'#fff0e0'},mtp:{o:'#b07040',w:'#fff0f6'},shop:{r:'#ff7ab0',n:'#8a4a2a'}}}];
 WORLDS.forEach(W=>W.locs=W.locs.map(l=>typeof l==='number'?{t:'dun',i:l,x:DUN[l].x,y:DUN[l].y}:l));
 const GATEPAL={g:'#4cc45a',b:'#8a5ae0',w:'#e0d0ff'};
@@ -497,13 +505,13 @@ function renderWorld(){
  D.LOCS.forEach((L,i)=>{const p=tilePos([L.x,L.y]);
   if(L.t==='shop'){h+=`<button class="loc" data-i="${i}" style="left:${p.left};top:${p.top}" aria-label="ポイントこうかんじょ"><canvas class="px" data-s="house" data-k="shop"></canvas></button><div class="llab" style="left:${p.left};top:calc(${p.top} + 30px)">ポイント<br>こうかんじょ</div>`;return}
   if(L.t==='gate'){const open=locOpen(L);
-   h+=`<button class="loc ${open?'':'lock'}" data-i="${i}" style="left:${p.left};top:${p.top}" aria-label="にじの とびら"><canvas class="px" data-s="gate" data-k="gate"></canvas></button><div class="llab" style="left:${p.left};top:calc(${p.top} + 30px)">${open?'にじの とびら':'？？？'}<br><b>${open?(L.to>S.w?'つぎの せかいへ':'まえの せかいへ'):''}</b></div>`;return}
+   h+=`<button class="loc ${open?'':'lock'}" data-i="${i}" style="left:${p.left};top:${p.top}" aria-label="みなと"><canvas class="px" data-s="ship" data-k="gate"></canvas></button><div class="llab" style="left:${p.left};top:calc(${p.top} + 30px)">${open?'みなと':'？？？'}<br><b>${open?(L.to>S.w?'つぎの せかいへ':'まえの せかいへ'):''}</b></div>`;return}
   const d=DUN[L.i],open=isOpen(L.i),done=isDone(L.i),n=stagesOf(L.i).length;
   h+=`<button class="loc ${open?'':'lock'} ${done?'done':''}" data-i="${i}" style="left:${p.left};top:${p.top}" aria-label="${d.n}"><canvas class="px" data-s="${d.icon}" data-d="${L.i}"></canvas></button>
   <div class="llab" style="left:${p.left};top:calc(${p.top} + 30px)">${open?d.n:'？？？'}<br><b>${open?(done?'★クリア':`${Math.min(S.prog[L.i],n)}/${n}`):''}</b></div>`});
  h+=`<canvas class="px bob" id="wHero"></canvas>`;
  w.insertAdjacentHTML('beforeend',h);
- w.querySelectorAll('.loc canvas').forEach(c=>draw(c,c.dataset.s,c.dataset.d?DUN[+c.dataset.d].ip:c.dataset.k==='gate'?GATEPAL:W.tile.shop));
+ w.querySelectorAll('.loc canvas').forEach(c=>draw(c,c.dataset.s,c.dataset.d?DUN[+c.dataset.d].ip:c.dataset.k==='gate'?{}:W.tile.shop));
  drawHero($('wHero'));Object.assign($('wHero').style,tilePos(D.CH[D.LIDX[S.at[S.w]]]));
  w.querySelectorAll('.loc').forEach(b=>b.onclick=()=>goLoc(+b.dataset.i));
  requestAnimationFrame(()=>{const ww=document.querySelector('.wwrap');const y=(D.CH[D.LIDX[S.at[S.w]]][1]+.5)/TH*w.clientHeight;ww.scrollTop=y-ww.clientHeight/2});
@@ -511,7 +519,7 @@ function renderWorld(){
 function goLoc(i){
  if(walking)return;const D=wdata(S.w),L=D.LOCS[i];
  if(!locOpen(L)){beep(200,.15);
-  dialog(L.t==='gate'?`<h2>とびらが しまっている！</h2><p>「${DUN[lastOf(S.w)].n}」を<br>クリアすると ひらくよ。</p>`:`<h2>まだ はいれない！</h2><p>「${DUN[L.i-1].n}」を<br>クリアすると ひらくよ。</p>`,[['わかった']]);return}
+  dialog(L.t==='gate'?`<h2>まだ ふねが ないよ！</h2><p>「${DUN[lastOf(S.w)].n}」を<br>クリアすると ふねが くるよ。</p>`:`<h2>まだ はいれない！</h2><p>「${DUN[L.i-1].n}」を<br>クリアすると ひらくよ。</p>`,[['わかった']]);return}
  const a=D.LIDX[S.at[S.w]],b=D.LIDX[i];const steps=a<=b?D.CH.slice(a+1,b+1):D.CH.slice(b,a).reverse();
  walking=true;let k=0;const hero=$('wHero');
  const arrive=()=>{walking=false;S.at[S.w]=i;save();openLoc(i)};
@@ -523,17 +531,50 @@ function goLoc(i){
 }
 function openLoc(i){const L=wdata(S.w).LOCS[i];
  if(L.t==='shop'){renderShop();show('sShop');return}
- if(L.t==='gate'){dialog(`<h2>にじの とびら</h2><p>とびらの むこうに<br>「<span id="gw"></span>」が みえる…<br>${L.to>S.w?'あたらしい せかいへ いく？':'もとの せかいへ もどる？'}</p>`,[['とびらを くぐる！',()=>gotoWorld(L.to)],['やめる']]);$('gw').textContent=WORLDS[L.to].n;return}
+ if(L.t==='gate'){dialog(`<h2>みなと</h2><p>ふねに のって<br>「<span id="gw"></span>」へ<br>${L.to>S.w?'しゅっこう する？':'かえる？'}</p>`,[['ふねに のる！',()=>gotoWorld(L.to)],['やめる']]);$('gw').textContent=WORLDS[L.to].n;return}
  const d=DUN[L.i],n=stagesOf(L.i).length;
  dialog(`<h2>${d.n}</h2><p>ステージ ${n}こ　うんどう ×${d.mult}${WORLDS[d.w].pt>1?`　ポイント ×${WORLDS[d.w].pt}`:''}<br>${isDone(L.i)?'★ぜんぶ クリアずみ！<br>（クリアした ステージは もう あそべないよ）':`いま ${Math.min(S.prog[L.i],n)}/${n}`}</p>`,[['はいる！',()=>{cd=L.i;walkFrom=null;renderMap();show('sMap')}],['やめる']]);
 }
 function gotoWorld(t){
- const hero=$('wHero');walking=true;hero.classList.remove('bob');hero.classList.add('wout');
- [523,659,784,1046,1318].forEach((f,j)=>setTimeout(()=>beep(f,.08),j*90));
- setTimeout(()=>{walking=false;const from=S.w;S.w=t;S.at[t]=wdata(t).LOCS.findIndex(l=>l.t==='gate'&&l.to===from);save();renderWorld();show('sWorld');
-  const hh=$('wHero');hh.classList.remove('bob');hh.classList.add('win2');setTimeout(()=>{hh.classList.remove('win2');hh.classList.add('bob')},600);
+ if(walking)return;walking=true;const from=S.w;
+ voyage(from,t,()=>{walking=false;S.w=t;S.at[t]=wdata(t).LOCS.findIndex(l=>l.t==='gate'&&l.to===from);save();renderWorld();show('sWorld');
   if(t===1&&!S.w2v){S.w2v=1;save();setTimeout(()=>{[659,784,988,1318].forEach((f,j)=>setTimeout(()=>beep(f,.15),j*150));
-   dialog('<h2>ワールド2<br>おかしの くに<br>スイーツランド</h2><p>あまい においの する ふしぎな くに！<br>でも わるい まじょが おかしの モンスターを あやつって いるらしい…<br>4つの ダンジョンを クリアして<br>スイーツランドを すくおう！<br><small>うんどうは すこし きつくなるけど、<br>ポイントは 2ばい もらえるよ！</small></p>',[['しゅっぱつ！']])},700)}},550)}
+   dialog('<h2>ワールド2<br>おかしの くに<br>スイーツランド</h2><p>あまい においの する ふしぎな くに！<br>でも わるい まじょが おかしの モンスターを あやつって いるらしい…<br>4つの ダンジョンを クリアして<br>スイーツランドを すくおう！<br><small>うんどうは すこし きつくなるけど、<br>ポイントは 2ばい もらえるよ！</small></p>',[['しゅっぱつ！']])},400)}})}
+const mix=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-k)+parseInt(b.substr(i,2),16)*k).toString(16).padStart(2,'0')).join('');
+function voyage(from,to,done){
+ const ov=$('voy'),cv=$('voyC'),ph=document.querySelector('.phone');
+ const Wd=92,Hd=Math.max(124,Math.round(Wd*ph.clientHeight/ph.clientWidth));cv.width=Wd;cv.height=Hd;const c=cv.getContext('2d');
+ const hero=document.createElement('canvas');drawHero(hero);
+ const dir=to>from?1:-1,A=WORLDS[from],Z=WORLDS[to];
+ $('voyCap').innerHTML=`ワールド${to+1}<br><b></b><br>へ しゅっこう！`;$('voyCap').querySelector('b').textContent=Z.n;
+ ov.classList.add('on');bgmPlay('sail');[392,523,659].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*140));
+ const hz=Math.round(Hd*.42),DUR=4800,T0=performance.now();let fin=false;
+ const island=(W,x)=>{const P=W.tile,cx=Math.round(x);
+  for(let r=0;r<16;r++){const w=Math.round(26*Math.sqrt(1-(r/16)**2));c.fillStyle=r<2?P.s:P.g;c.fillRect(cx-w,hz-r,w*2,1)}
+  c.fillStyle=P.s;c.fillRect(cx-28,hz,56,2);
+  stamp(c,P.tr,P.trp,cx-14,hz-20);stamp(c,P.tr,P.trp,cx+5,hz-17);stamp(c,'tMtn',P.mtp,cx-4,hz-24)};
+ const draw=t=>{
+  const k=Math.min(1,Math.max(0,(t-.3)/.4)),sec=t*DUR/1000;
+  c.fillStyle=mix(A.sky,Z.sky,k);c.fillRect(0,0,Wd,hz);
+  c.fillStyle=mix(A.sky2,Z.sky2,k);c.fillRect(0,hz-14,Wd,14);c.fillRect(0,hz-20,Wd,3);
+  for(let i=0;i<4;i++){const x=((i*41+20-sec*8*dir)%(Wd+40)+Wd+40)%(Wd+40)-20,y=hz-60+((i*23)%40);
+   c.fillStyle='#ffffff';c.fillRect(x,y,16,4);c.fillRect(x+4,y-3,8,3);c.fillRect(x-3,y+1,22,2)}
+  const xa=Wd*.3-t*Wd*1.2,xb=Wd*1.35-t*Wd*.6;
+  island(A,dir>0?xa:Wd-xa);island(Z,dir>0?xb:Wd-xb);
+  c.fillStyle=mix(A.sea,Z.sea,k);c.fillRect(0,hz,Wd,Hd-hz);
+  c.fillStyle=mix(A.tile.wl,Z.tile.wl,k);
+  for(let j=0;hz+4+j*6<Hd;j++){const y=hz+4+j*6,sp=10+j*6,gap=14+j*2;
+   for(let x=-gap;x<Wd+gap;x+=gap){const xx=((x+(j*7)-sec*sp*dir)%(Wd+gap*2)+Wd+gap*2)%(Wd+gap*2)-gap;c.fillRect(Math.round(xx),y,3+Math.min(j,3),1)}}
+  const bx=Math.round(Wd/2-11),by=Math.round(Hd*.62+Math.sin(sec*5)*1.5);
+  c.save();if(dir<0){c.translate(Wd,0);c.scale(-1,1)}
+  c.fillStyle='#ffffff';for(let i=0;i<8;i++){const x=bx-3-i*4-Math.floor(sec*20)%4;c.fillRect(x,by+3+(i%2),2,1)}
+  stamp(c,'sail',{},bx+3,by-15);c.drawImage(hero,bx+5,by-22);stamp(c,'hull',{},bx,by);
+  c.restore()};
+ const end=()=>{if(fin)return;fin=true;ov.onclick=null;
+  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.1),i*90));setTimeout(()=>{ov.classList.remove('on');done()},250)};
+ ov.onclick=end;
+ const frame=now=>{if(fin)return;const t=Math.min(1,(now-T0)/DUR);draw(t);if(t>=1)end();else requestAnimationFrame(frame)};
+ draw(0);requestAnimationFrame(frame)}
 
 // ---------- ダンジョンマップ ----------
 function renderMap(){
@@ -570,7 +611,7 @@ function renderMap(){
  }else{walkFrom=null;const p=place(target);requestAnimationFrame(()=>{$('map').style.scrollBehavior='auto';$('map').scrollTop=p.y-$('map').clientHeight/2;$('map').style.scrollBehavior=''})}
  if(dunClear){dunClear=false;const nx=DUN[cd+1],endW=!nx||nx.w!==D.w;if(endW&&D.w===0){S.gateN=1;save()}
   setTimeout(()=>{if(!(actx&&actx.currentTime<fanEnd))[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*180));
-   dialog(`<h2>★ ダンジョン クリア！ ★</h2><p>${D.n}を せいは した！${!endW?`<br>ワールドに<br>「${nx.n}」が あらわれた！`:D.w===0?'<br>まおうを たおした！<br>ワールドに ふしぎな<br>「にじの とびら」が あらわれた！':'<br>ケーキの だいまおうを たおした！<br>スイーツランドに へいわが もどった！<br>きみは でんせつの ゆうしゃだ！'}</p>`,[['ワールドへ',()=>{renderWorld();show('sWorld')}],['ここに のこる']])},600)}
+   dialog(`<h2>★ ダンジョン クリア！ ★</h2><p>${D.n}を せいは した！${!endW?`<br>ワールドに<br>「${nx.n}」が あらわれた！`:D.w===0?'<br>まおうを たおした！<br>みなとに ふしぎな<br>ふねが やってきた！':'<br>ケーキの だいまおうを たおした！<br>スイーツランドに へいわが もどった！<br>きみは でんせつの ゆうしゃだ！'}</p>`,[['ワールドへ',()=>{renderWorld();show('sWorld')}],['ここに のこる']])},600)}
 }
 
 // ---------- こうかんじょ ----------
@@ -776,7 +817,7 @@ function renderPlayers(){
   if(S.newWorld){delete S.newWorld;save();[523,659,784,1046].forEach((f,j)=>setTimeout(()=>beep(f,.15),j*150));
    dialog('<h2>ワールドが ひろがった！</h2><p>ダンジョンが ぜんぶ ながく なったよ。<br>4つの エリアに、ステージが 6こずつ！<br>あたらしい モンスターも いっぱい。<br>もういちど はじまりの ダンジョンから ぼうけんしよう！<br><small>ポイント・そうび・レベルは そのままだよ</small></p>',[['しゅっぱつ！']])}
   else if(isDone(lastOf(0))&&!S.gateN){S.gateN=1;save();[523,659,784,1046].forEach((f,j)=>setTimeout(()=>beep(f,.15),j*150));
-   dialog('<h2>ふしぎな とびらが あらわれた！</h2><p>まおうを たおした ゆうしゃの まえに<br>「にじの とびら」が ひらいた！<br>とびらの むこうには<br>あたらしい せかいが…？</p>',[['いってみる！']])}}})}
+   dialog('<h2>みなとに ふねが きた！</h2><p>まおうを たおした ゆうしゃを むかえに<br>ふしぎな ふねが やってきた！<br>うみの むこうには<br>あたらしい せかいが…？</p>',[['いってみる！']])}}})}
 $('startBtn').onclick=()=>{beep(880);renderPlayers();show('sPlayers')};
 $('plBack').onclick=()=>{drawHero($('titleHero'));show('sTitle')};
 $('nameIn').oninput=()=>{S.name=$('nameIn').value.trim().slice(0,8)};
@@ -816,6 +857,9 @@ const TR={
  shop2:{bpm:112,dr:'k.......h...h...',lw:'triangle',lv:.1,
   lead:'E6.2 G6.2 C6.4 D6.2 E6.2 G5.4 A5.2 C6.2 F6.4 E6.4 D6.4 C6.2 E6.2 G6.4 A6.2 G6.2 E6.4 D6.2 B5.2 G5.2 B5.2 C6.8',
   bass:'C3.8 G2.8 F2.8 G2.8 C3.8 A2.8 G2.8 C3.8'},
+ sail:{bpm:120,dr:'k.....h.....',lw:'triangle',lv:.1,
+  lead:'D5.6 G5.4 A5.2 B5.6 A5.4 G5.2 E5.6 G5.4 A5.2 B5.12 D6.6 C6.4 B5.2 A5.6 G5.4 E5.2 D5.6 E5.4 F#5.2 G5.12',
+  bass:'G2.6 D3.6 G2.6 D3.6 C3.6 G3.6 G2.6 D3.6 G2.6 D3.6 C3.6 E3.6 D3.6 A2.6 G2.6 D3.6'},
  shop:{bpm:100,dr:'k.......h.......',
   lead:'A4.4 C5.4 F5.6 E5.2 D5.4 C5.4 A4.8 Bb4.4 D5.4 G5.6 F5.2 E5.4 G5.4 F5.8',
   bass:'F2.8 C3.8 D2.8 F2.8 Bb2.8 G2.8 C3.8 F2.8'}};
