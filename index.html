@@ -62,6 +62,9 @@ body.w2 .bar{background:#2a0f28}
 .llab{position:absolute;transform:translate(-50%,0);font-size:13px;line-height:1.3;white-space:nowrap;text-align:center;text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;pointer-events:none;z-index:2}
 .llab b{color:var(--gold);font-weight:400}
 #wHero{position:absolute;width:54px;transform:translate(-50%,-95%);z-index:3;pointer-events:none}
+#wHero canvas,#mapHero canvas{display:block;width:100%}
+#wHero canvas.pet,#mapHero canvas.pet{position:absolute;width:66%;right:-58%;bottom:0}
+.loc.warn{background:#b03a5ac0;animation:pulse 1s steps(2) infinite}
 .wout{animation:wout .5s steps(5) forwards}@keyframes wout{to{transform:translate(-50%,-95%) scaleX(.1) translateY(-40px);opacity:0;filter:brightness(4)}}
 .win2{animation:win2 .5s steps(5)}@keyframes win2{from{transform:translate(-50%,-95%) scaleX(.1) translateY(-40px);opacity:0;filter:brightness(4)}}
 /* ダンジョン */
@@ -106,12 +109,34 @@ body.w2 .bar{background:#2a0f28}
 .plus{color:var(--gold)}.minus{color:#ff8a8a}
 .hrow.use span,.hrow.use b{color:#7ad8ff}.hrow.use b{font-size:15px}
 .htot{padding:16px 14px 0;font-size:15px}.htot b{color:var(--gold);font-size:30px;font-weight:400}
+.petTop{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(#c8608a,#7a3050);border-bottom:3px solid #fff;font-size:14px;text-shadow:2px 2px 0 #000}
+.petTop b{color:var(--gold);font-size:26px;font-weight:400}
+.petTop .sup{text-align:right;line-height:1.5}
+.proom{height:120px;border:3px solid #fff;border-radius:6px;background:linear-gradient(#f3d9b0 0 50%,#b07a40 50% 52%,#c89050 52%);display:flex;align-items:flex-end;justify-content:space-around;padding:0 6px 12px;overflow:hidden}
+.proom canvas{width:50px}
+.proom canvas:nth-child(2n){animation-delay:.25s}
+.hearts{color:#ff6a8a;font-size:16px;letter-spacing:1px}
+.pbtn{display:flex;flex-direction:column;gap:6px}
+.pcard{display:flex;flex-direction:column;gap:8px}
+.pinfo{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:center}
+.pinfo canvas{width:68px;background:#0005;border-radius:4px}
+.pinfo h3{margin:0;font-size:16px;font-weight:400}.pinfo p{margin:0;font-size:13px}
+.pbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pbtns button{min-height:44px;font-size:14px;padding:4px 6px}
+.pbtns .grad{background:#7a5a2a}.pbtns button.eq{background:var(--grn)}
+.item canvas.lockp{filter:brightness(0);opacity:.6}
+.ok{color:#7ae08a}.ng{color:#ff8a8a}
+.mood{color:#cfd3ff}
+.pspot{display:flex;align-items:flex-end;gap:10px;margin:4px 0 2px}
+.pspot canvas{background:none!important}.pspot canvas[data-tl]{width:81px}.pspot canvas[data-bw]{width:34px}
 /* バトル */
 .scene{height:260px;position:relative;overflow:hidden;border-bottom:3px solid #fff;flex:none}
 .scene .ground{position:absolute;left:0;right:0;bottom:0;height:70px;background:repeating-linear-gradient(90deg,#0002 0 8px,transparent 8px 16px),var(--gd,#3f9a3a);border-top:6px solid var(--ge,#6ccc4f)}
 .scene canvas{position:absolute;bottom:52px}
 #heroC{left:6%;width:150px}#monC{right:10%;width:140px}
 .mhp{position:absolute;top:10px;right:10px;left:10px;display:flex;gap:8px;align-items:center;font-size:15px;text-shadow:2px 2px 0 #000}
+#petC{left:calc(6% + 118px);width:80px;bottom:52px;animation:hop .6s steps(2) infinite}
+@keyframes hop{50%{transform:translateY(-6px)}}
 .atk{animation:atk .3s steps(3)}@keyframes atk{50%{transform:translateX(60px)}}
 .hit{animation:hit .3s steps(4)}@keyframes hit{25%{transform:translateX(8px);filter:brightness(3)}75%{transform:translateX(-8px)}}
 .down{animation:down .8s steps(6) forwards}@keyframes down{to{opacity:0;transform:translateY(30px) scaleY(.2)}}
@@ -201,6 +226,13 @@ textarea{font:16px/1.4 monospace;width:100%;min-height:84px;padding:6px 10px;bor
     <div class="hlist" id="hList"></div>
   </section>
 
+  <section class="screen" id="sPet">
+    <div class="head"><button class="sm" id="toWorld3">← ワールド</button><h2>ペットの おへや</h2></div>
+    <div class="petTop"><div>ペットポイント<br><b id="ppNow"></b></div><div class="sup" id="supNow"></div></div>
+    <div class="tabs"><button id="pt_room" class="on">おへや</button><button id="pt_shop">おみせ</button><button id="pt_new">なかまに</button></div>
+    <div class="items" id="petBody"></div>
+  </section>
+
   <section class="screen" id="sParent">
     <div class="head"><button class="sm" id="parentBack">← もどる</button><h2>おうちのひと メニュー</h2></div>
     <div class="cmd">
@@ -267,6 +299,7 @@ textarea{font:16px/1.4 monospace;width:100%;min-height:84px;padding:6px 10px;bor
       <div class="ground"></div>
       <canvas class="px" id="heroC"></canvas>
       <canvas class="px" id="monC"></canvas>
+      <canvas class="px" id="petC" hidden></canvas>
     </div>
     <div class="cmd">
       <div class="win"><h2 id="exName"></h2><div class="tip" id="exTip"></div></div>
@@ -286,15 +319,15 @@ textarea{font:16px/1.4 monospace;width:100%;min-height:84px;padding:6px 10px;bor
 const PAL={k:'#1a1423',s:'#f6c9a0',h:'#7a3b1d',r:'#d9433b',y:'#f7d046',b:'#3a5bd0',w:'#ffffff',o:'#8a8a99',n:'#6a3a1a',p:'#7a3bd0',e:'#b0b0c0'};
 const COLORS=[['あか','#d9433b','#f7d046'],['あお','#3a6ee0','#ffffff'],['みどり','#3fa84a','#f7d046'],['ピンク','#ee6fa8','#ffffff'],['むらさき','#8a4bd0','#f7d046'],['オレンジ','#f08a2a','#ffffff']];
 const SPR={
-hero:["....k..kk..k....", "...khkkhhkkhk...", "..khhhhhhhhhhk..", "..khlhhhhhhhhk..", "..khhhhhhhhhhk..", "..kyyyyyyyyyyk..", "..khkksssskkhk..", "..kskwsssskwsk..", "..kskksssskksk..", "..kssssssssssk..", "...ksssnnsssk...", "....kksssskk....", "..kkyyyyyyyykk..", ".ksrrrrrrrrrrsk.", ".ksrzrrrrrrzrsk.", "..kknnnynnnnkk..", "...kbbbkkbbbk...", "...kbbk..kbbk...", "..knnnk..knnnk..", "..kkkkk..kkkkk.."],
-girl:[".....kk..kk.....", "....krrkkrrk....", "...kkhkrrkhkk...", "..khhhhkkhhhhk..", ".khhlhhhhhhhhhk.", ".khhhhhhhhhhhhk.", "khhhssshhssshhhk", "khhsssssssssshhk", "khsskwsssskwsshk", "khsskksssskksshk", "khsqqssnnssqqshk", "khhksssssssskhhk", "khk.krrrrrrk.khk", "kk.ksrrwwrrsk.kk", "...ksrrrrrrrsk..", "...krryyyyyyrk..", "..krrrrrrrrrrk..", ".krzrrzrrzrrzrk.", ".kkkkkkkkkkkkkk.", "....kssk..kssk..", "....knnk..knnk.."],
+hero:["....kkkkkkkk....","..kkhhhhhhhhkk..",".khhhlllhhhhhhk.",".khhllhhhhhhhhk.","khhhhhhhhhhhhhhk","khhhhhhhhhhhhhhk","khhssshhhhssshhk","khsssssssssssshk","khsskssssssksshk","khsskssssssksshk","khsqqssssssqqshk",".kssssssssssssk.","..kkyyyyyyyykk..",".kkrrrrrrrrrrkk.","ksskzrrrrrrzkssk","kssknnnynnnnkssk",".kk.kbbbbbbk.kk.","....kbbkkbbk....","...knnnkknnnk...","...kkkkkkkkkk..."],
+girl:["....kkkkkkkk....","..kkhhhhhhhhkk..",".khhhlllhhhhhhk.",".khhllhhhhhhhhk.","khhhhhhhhhhhhhhk","khhhhhhhhhhhhhhk","khhssshhhhssshhk","khsssssssssssshk","khsskssssssksshk","khsskssssssksshk","khsqqssssssqqshk","khksssssssssskhk","khhkkyyyyyykkhhk",".kkkrrrrrrrrkkk.","ksskrrrrrrrrkssk","ksskrryyyyrrkssk",".kkrrrrrrrrrrkk.",".krzrrzrrzrrzrk.","..kkkkkkkkkkkk..","....kssk..kssk..","....knnk..knnk.."],
 hatS:["....k.....","...kpk....","..kpppk...","..kpypk...",".kpppppk..","kkkkkkkkkk"],
 crownS:["y..yy..y","yyyyyyyy","yryyyyry"],
 capeS:[".kkkkkkkkkkkk.","kppppppppppppk","kppppppppppppk","kppppppppppppk","kppppppppppppk",".kppppppppppk."],
-sword:["..k..",".kek.",".kek.",".kek.",".kek.","kyyyk","..n..","..k.."],
-shield:[".kkk.","kbybk","kyyyk","kbybk",".kbk.","..k.."],
+sword:["..k..",".kwk.",".kek.",".kek.",".kek.",".kek.","kyyyk",".knk.","..k.."],
+shield:[".kkkk.","kbyybk","kbyybk","kyyyyk","kbyybk",".kbbk.","..kk.."],
 hat:["......k.......", ".....kpk......", "....kpppk.....", "....kpypk.....", "...kpppppk....", "..kpppppppk...", "kkkkkkkkkkkkkk"],
-helm:["....kkkkkk....","..kkppppppkk..",".kpppppppplpk.",".kppppppppplk.","kkppppyyppppkk","kkkkkkkkkkkkkk"],
+helm:[".....kkkkkkkk.....","...kkpllpppppkk...","..kplpppppppppk...",".kppppppppppppppk.","kpwppkppppppkppppk","kpwppkppppppkppppk","kkkkkkkkkkkkkkkkkk"],
 crown:["y...yy...y", "yy.yyyy.yy", "yyyyyyyyyy", "yryyyyyyry"],
 cape:[".kkkkkkkkkkkkkkkk.", "kppppppppppppppppk", "kppppppppppppppppk", "kppppppppppppppppk", "kppppppppppppppppk", "kppppppppppppppppk", ".kppppppppppppppk."],
 slime:["................","................","................","................","................","......kkkk......","....kkggggkk....","...kggggggwgk...","..kggkggggkgwk..","..kggkggggkggk..","..kgggggggggggk.","..kgggkkkkgggk..","...kggggggggk...","....kkkkkkkk...."],
@@ -320,6 +353,17 @@ ship:["......k.......","......kk......","......kwk.....","......kwwk....",".....
 hull:["kkkkkkkkkkkkkkkkkkkkkk","knnnnnnnnnnnnnnnnnnnnk",".knnnnwnnnnnnnnwnnnnk.","..knnnnnnnnnnnnnnnnk..","...kkkkkkkkkkkkkkkk..."],
 sail:["k...........","kk..........","kwk.........","kwwk........","kwwwk.......","kwwwwk......","kwrwwwk.....","kwrrwwwk....","kwwwwwwwk...","kwwwwwwwwk..","kwwwwwwwwwk.","kkkkkkkkkkkk","k...........","k...........","k..........."],
 tLolly:["..kkkk..",".kgwggk.","kggwgggk","kgwgggwk",".kggggk.","..kkkk..","...hh...","...hh..."],
+cat:[".kk.......kk....",".kdk.....kdk....",".kddkkkkkkddk...","kgggtgttgtgggk..","kttggggggggttk..","kggkggggggkggk..","ktgkggggggkgtk..","kgqqggwwggqqgk..",".kgggwkkwgggk..k","..kkkkkkkkkk.ktk",".kgtggggggtgkkgk",".ktggtggtggtkgk.",".kgwwkggkwwgkk..","..kkkkkkkkkk...."],
+dog:["..k........k....",".kgk......kgk...",".kdgk....kgdk...","kddggkkkkggddk..","kggggggggggggk..","kggwggggggwggk..","kggkggggggkggk..","kgwkgwwwwgkwgk..","kwqqwwkkwwqqwk..",".kwwwwkkwwwwk..k","..kkwkwwkwkk.kgk",".kggwwwwwwggkgwk",".kggwwwwwwgggkk.",".kgwwkggkwwgk...","..kkkkkkkkkk...."],
+bun:["..kk....kk......",".kwqk..kqwk.....",".kwqk..kqwk.....",".kwqkkkkqwk.....",".kggggggggggk...","kggggggggggggk..","kggkggggggkggk..","kggkggggggkggk..","kgqqggqqggqqgk..",".kggggkkggggk...","..kkkkkkkkkk.kk.",".kggggggggggkwwk",".kgwwkggkwwgkkk.","..kkkkkkkkkk...."],
+peng:["...kkkkkkkk.....","..kddddddddk....",".kddddddddddk...","kddddddddddddk..","kddwwwwwwwwddk..","kdwwkwwwwkwwdk..","kdwwkwwwwkwwdk..","kdwqqwyywqqwdk..",".kdwwwwwwwwdk...","kddkwwwwwwkddk..",".kdkwwwwwwkdk...","..kwwwwwwwwk....","..kyykkkkyyk....","..kkk....kkk...."],
+drg:["..k........k....",".kyk......kyk...",".kykkkkkkkkyk...","kggggggggggggk..","kggggggggggggk..","kggkggggggkggk..","kggkggggggkggk..","kgqqggggggqqgk..",".kggggkkggggk...","..kkkkkkkkkk....","kwkgyyyyyygkwk..","kwwkgyyyygkwwk..",".kkkggggggkkkgk.","...kgkkkkgk.kk.."],
+uni:[".......k........","......kyk.......",".kk...kyk..kk...",".kgkkkkkkkkgk...","kqqggggggggggk..","kqqgkgggggkggk..","kqqgkgggggkggk..","kqgqqgggggqqgk..",".kqgggkkggggk...","..kkkkkkkkkk.kqk",".kggggggggggkqqk",".kggggggggggkqk.",".kgykggggkygk...","..kkkkkkkkkk...."],
+bag:["...kk...","..kwwk..",".kkkkkk.","kggggggk","kgwwwwgk","kgwggwgk","kgwwwwgk","kggggggk",".kkkkkk."],
+bowl:["..yyyy..",".ynyyny.","yyyyyyyy","kkkkkkkk","kggggggk",".kggggk.","..kkkk.."],
+tSand:[".kkkkkkkkkkkkkk.","kbaaaaaaaaaaaabk","kbaaaaaaaaaaaabk","kbbbbbbbbbbbbbbk",".kkkkkkkkkkkkkk."],
+tSheet:[".kkkkkkkkkkkkkk.","kwaaaaaaaaaaaawk","kwaaaaaaaaaaaawk","kwwwwwwwwwwwwwwk",".kkkkkkkkkkkkkk."],
+sheetS:["kkkkkkkk","kwwwwwwk","kwggggwk","kwggggwk","kwggggwk","kwwwwwwk","kkkkkkkk"],
 tTree:["..kkkk..",".kggggk.","kggwgggk","kggggggk",".kggggk.","..kkkk..","...hh...","...hh..."],
 tMtn:["...kk...","..kwwk..",".kwwook.",".koooook","koooooook","kooooook","kooooook","kkkkkkkk"]};
 function stamp(c,name,pal,ox,oy){const p={...PAL,...pal};SPR[name].forEach((r,y)=>[...r].forEach((ch,x)=>{if(p[ch]){c.fillStyle=p[ch];c.fillRect(ox+x,oy+y,1,1)}}))}
@@ -399,19 +443,19 @@ const exOf=(d,e,hard)=>{const x=EX[e];let m=Math.min(DUN[d].mult*(hard?2:1),3);i
 const exTxt=e=>`${e.n} ${e.c}${e.t==='rep'?'かい':'びょう'}`;
 const stagesOf=d=>DUN[d].areas.flatMap((a,ai)=>a.st.map(s=>({...s,a:ai})));
 const WORLDS=[
- {n:'はじまりの しま',sea:'#3a8ee8',pt:1,seed:11,land:(x,y,r)=>((x-5.5)/5.7)**2+((y-8.5)/8.7)**2<=0.88+(r-.5)*.22,locs:[{t:'shop',x:2,y:15},0,1,2,3,{t:'gate',to:1,x:10,y:2}],sky:'#7ac8ff',sky2:'#d0f0ff',
-  tile:{w:'#3a8ee8',wl:'#8ac8ff',s:'#ecd890',sl:'#d0b870',g:'#5cbf4a',gl:'#4aa83c',p:'#e0bc78',pl:'#b8905a',tr:'tTree',trp:{g:'#2f8a34',w:'#6ccc4f'},mtp:{o:'#9a8a7a'},shop:{}}},
+ {n:'はじまりの しま',sea:'#3a8ee8',pt:1,seed:11,land:(x,y,r)=>((x-5.5)/5.7)**2+((y-8.5)/8.7)**2<=0.88+(r-.5)*.22,locs:[{t:'shop',x:2,y:15},{t:'pet',x:5,y:15},0,1,2,3,{t:'gate',to:1,x:10,y:2}],sky:'#7ac8ff',sky2:'#d0f0ff',
+  tile:{w:'#3a8ee8',wl:'#8ac8ff',s:'#ecd890',sl:'#d0b870',g:'#5cbf4a',gl:'#4aa83c',p:'#e0bc78',pl:'#b8905a',tr:'tTree',trp:{g:'#2f8a34',w:'#6ccc4f'},mtp:{o:'#9a8a7a'},shop:{},pet:{r:'#ee6fa8'}}},
  {n:'おかしの くに スイーツランド',sea:'#f49ac2',pt:2,seed:29,
   land:(x,y,r)=>{if(y<=3&&(x===5||x===6))return false;const X=(x-5.5)/4.9,Y=(9.6-y)/6.9;return (X*X+Y*Y-1)**3-X*X*Y**3<(r-.5)*.06},
-  locs:[{t:'gate',to:0,x:1,y:12},{t:'shop',x:6,y:12},4,5,6,7],sky:'#ffb0d8',sky2:'#fff0d8',
-  tile:{w:'#f49ac2',wl:'#ffd6ea',s:'#f6dca0',sl:'#d8b070',g:'#a8e6c8',gl:'#88d0b0',p:'#9a6040',pl:'#6a3a1a',tr:'tLolly',trp:{g:'#ff7ab0',w:'#ffffff',h:'#fff0e0'},mtp:{o:'#b07040',w:'#fff0f6'},shop:{r:'#ff7ab0',n:'#8a4a2a'}}}];
+  locs:[{t:'gate',to:0,x:1,y:12},{t:'pet',x:5,y:15},{t:'shop',x:6,y:12},4,5,6,7],sky:'#ffb0d8',sky2:'#fff0d8',
+  tile:{w:'#f49ac2',wl:'#ffd6ea',s:'#f6dca0',sl:'#d8b070',g:'#a8e6c8',gl:'#88d0b0',p:'#9a6040',pl:'#6a3a1a',tr:'tLolly',trp:{g:'#ff7ab0',w:'#ffffff',h:'#fff0e0'},mtp:{o:'#b07040',w:'#fff0f6'},shop:{r:'#ff7ab0',n:'#8a4a2a'},pet:{r:'#5aa8f0'}}}];
 WORLDS.forEach(W=>W.locs=W.locs.map(l=>typeof l==='number'?{t:'dun',i:l,x:DUN[l].x,y:DUN[l].y}:l));
 const GATEPAL={g:'#4cc45a',b:'#8a5ae0',w:'#e0d0ff'};
 const WOOD={e:'#c08a4a',y:'#7a4a20',n:'#5a3418'};
 const ITEMS=[
  {id:'sword',slot:'weapon',spr:'sword',pal:WOOD,n:'きの つるぎ',p:10,d:'きを けずって つくった つるぎ'},
  {id:'shield',slot:'shield',spr:'shield',pal:{b:'#a0703a',y:'#d0a060'},n:'きの たて',p:10,d:'まるい いたの たて'},
- {id:'helm',slot:'head',spr:'helm',pal:{p:'#a0703a',l:'#d0a060',y:'#6a4020'},n:'きの かぶと',p:10,d:'あたまを まもる きの かぶと'},
+ {id:'helm',slot:'head',spr:'helm',pal:{p:'#a0703a',l:'#d0a060',w:'#f0d090',y:'#6a4020'},n:'きの かぶと',p:10,d:'あたまを まもる きの かぶと'},
  {id:'cape',slot:'cape',spr:'cape',pal:{p:'#7a5a2a'},n:'きの マント',p:10,d:'きの かわで つくった マント'},
  {id:'crown',slot:'head',spr:'crown',n:'きんの かんむり',p:300,d:'おうさまの しるし',sp:1}];
 const REW=[
@@ -421,7 +465,7 @@ const REW=[
 
 // ---------- セーブ ----------
 const today=()=>new Date().toLocaleDateString('ja-JP');
-const fresh=()=>({mv:2,name:'',gender:'',color:0,prog:DUN.map(()=>0),at:[1,0],w:0,xp:0,coin:0,own:[],eq:{},log:[],tix:[],day:'',done:0,last:'',streak:0});
+const fresh=()=>({mv:2,name:'',gender:'',color:0,prog:DUN.map(()=>0),at:[2,0],w:0,pv:1,pp:0,sup:{sand:0,sheet:0,food:0},pets:[],buddy:null,rip:[],grad:[],xp:0,coin:0,own:[],eq:{},log:[],tix:[],day:'',done:0,last:'',streak:0});
 let ROOT={cur:0,slots:[null,null,null],pin:''};
 try{const o=JSON.parse(localStorage.getItem('uq')||'{}');
  if(o.slots){ROOT=Object.assign(ROOT,o)}
@@ -432,7 +476,9 @@ const loadSlot=i=>{ROOT.cur=i;const raw=ROOT.slots[i]||{};S=Object.assign(fresh(
  if(ROOT.slots[i]&&(raw.mv||1)<2){S.prog=[0,0,0,0];S.at=1;S.mv=2;S.newWorld=1}
  S.own=[...new Set(S.own.map(o=>({hat:'helm',gsword:'sword'})[o]||o))].filter(o=>ITEMS.some(it=>it.id===o));
  for(const k in S.eq){const v=({hat:'helm',gsword:'sword'})[S.eq[k]]||S.eq[k];S.eq[k]=ITEMS.some(it=>it.id===v)?v:null}
- if(typeof S.at==='number')S.at=[S.at,0];S.w=S.w===1?1:0;while(S.prog.length<DUN.length)S.prog.push(0);
+ if(typeof S.at==='number')S.at=[S.at,0];S.w=S.w===1?1:0;
+ if(ROOT.slots[i]&&!raw.pv){S.at=S.at.map(a=>a>=1?a+1:a);S.pv=1}
+ S.sup=Object.assign({sand:0,sheet:0,food:0},S.sup);while(S.prog.length<DUN.length)S.prog.push(0);
  S.tix=S.tix.filter(t=>!t.used);if(S.day!==today()){S.day=today();S.done=0}};
 if(ROOT.slots[ROOT.cur])loadSlot(ROOT.cur);
 const now=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
@@ -446,8 +492,8 @@ const curW=()=>WORLDS[S.w||0];
 const shade=(h,f=.72)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*f).toString(16).padStart(2,'0')).join('');
 function drawHero(cv,st=S){
  const c=COLORS[st.color]||COLORS[0],g=st.gender==='girl';cv.width=24;cv.height=26;const x=cv.getContext('2d');x.clearRect(0,0,24,26);
- const pal={r:c[1],y:c[2],z:shade(c[1]),h:g?'#9a4a24':'#3a2418',l:g?'#e0985a':'#7a5238',q:'#ff9ab0',b:'#2a3a70'};
- const O={sword:g?[14,13]:[15,13],shield:g?[5,17]:[3,17],hat:[5,2],helm:[5,3],crown:[7,3],cape:[3,17]};
+ const pal={r:c[1],y:c[2],z:shade(c[1]),h:g?'#9a4a24':'#3a2418',l:g?'#e0985a':'#7a5238',q:'#ff9ab0',b:'#2a3a70',s:'#f9d2ac'};
+ const O={sword:[18,12],shield:[1,16],hat:[5,2],helm:[3,4],crown:[7,2],cape:[3,17]};
  const it=sl=>ITEMS.find(i=>i.id===(st.eq||{})[sl]);
  const lay=sl=>{const i=it(sl);if(i){const o=O[i.spr];stamp(x,i.spr,i.pal||{},o[0],o[1])}};
  lay('cape');stamp(x,g?'girl':'hero',pal,4,5);lay('shield');lay('weapon');lay('head');
@@ -455,7 +501,7 @@ function drawHero(cv,st=S){
 
 // ---------- 共通 ----------
 const $=id=>document.getElementById(id);
-const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('w2',S.w===1&&id!=='sTitle'&&id!=='sPlayers');$('hud').classList.toggle('on',['sWorld','sMap','sShop','sHist'].includes(id));updHud();const t=bgmFor(id);if(t)bgmPlay(t)};
+const show=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('w2',S.w===1&&id!=='sTitle'&&id!=='sPlayers');$('hud').classList.toggle('on',['sWorld','sMap','sShop','sHist','sPet'].includes(id));updHud();const t=bgmFor(id);if(t)bgmPlay(t)};
 let shopTab='eq',histBack='sWorld',actx,B=null,timer=null,walkFrom=null,cd=0,walking=false,dunClear=false,back='sTitle';
 const beep=(f=660,d=.08)=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=f;g.gain.value=.05;o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}};
 function dialog(html,btns){$('dlgBody').innerHTML=html+btns.map((b,i)=>`<button id="db${i}" ${i?'class="sub"':''}>${b[0]}</button>`).join('');
@@ -496,7 +542,7 @@ function wdata(w){
  for(let i=0;i<CH.length-1;i++){const [a,b]=CH[i],[d,e]=CH[i+1];c.fillStyle=P.p;c.fillRect(Math.min(a,d)*8+1,Math.min(b,e)*8+1,Math.abs(a-d)*8+6,Math.abs(b-e)*8+6)}
  return WD[w]={LOCS,CH,LIDX,cv}}
 const tilePos=([x,y])=>({left:(x+.5)/TW*100+'%',top:(y+.5)/TH*100+'%'});
-function locOpen(L){if(L.t==='shop')return true;if(L.t==='gate')return L.to<S.w||isDone(lastOf(S.w));return isOpen(L.i)}
+function locOpen(L){if(L.t==='shop'||L.t==='pet')return true;if(L.t==='gate')return L.to<S.w||isDone(lastOf(S.w));return isOpen(L.i)}
 function renderWorld(){
  const w=$('wmap'),W=curW(),D=wdata(S.w);w.innerHTML='';w.append(D.cv);
  $('wname').innerHTML=`ワールド${S.w+1}　<b></b>`;$('wname').querySelector('b').textContent=W.n;
@@ -504,17 +550,19 @@ function renderWorld(){
  let h='';
  D.LOCS.forEach((L,i)=>{const p=tilePos([L.x,L.y]);
   if(L.t==='shop'){h+=`<button class="loc" data-i="${i}" style="left:${p.left};top:${p.top}" aria-label="ポイントこうかんじょ"><canvas class="px" data-s="house" data-k="shop"></canvas></button><div class="llab" style="left:${p.left};top:calc(${p.top} + 30px)">ポイント<br>こうかんじょ</div>`;return}
+  if(L.t==='pet'){const need=S.pets.some(p=>!cleanToday(p)||!fedToday(p));h+=`<button class="loc ${need?'warn':''}" data-i="${i}" style="left:${p.left};top:${p.top}" aria-label="ペットの おへや"><canvas class="px" data-s="house" data-k="pet"></canvas></button><div class="llab" style="left:${p.left};top:calc(${p.top} + 30px)">ペットの<br>おへや${need?'<br><b>！おせわ</b>':''}</div>`;return}
   if(L.t==='gate'){const open=locOpen(L);
    h+=`<button class="loc ${open?'':'lock'}" data-i="${i}" style="left:${p.left};top:${p.top}" aria-label="みなと"><canvas class="px" data-s="ship" data-k="gate"></canvas></button><div class="llab" style="left:${p.left};top:calc(${p.top} + 30px)">${open?'みなと':'？？？'}<br><b>${open?(L.to>S.w?'つぎの せかいへ':'まえの せかいへ'):''}</b></div>`;return}
   const d=DUN[L.i],open=isOpen(L.i),done=isDone(L.i),n=stagesOf(L.i).length;
   h+=`<button class="loc ${open?'':'lock'} ${done?'done':''}" data-i="${i}" style="left:${p.left};top:${p.top}" aria-label="${d.n}"><canvas class="px" data-s="${d.icon}" data-d="${L.i}"></canvas></button>
   <div class="llab" style="left:${p.left};top:calc(${p.top} + 30px)">${open?d.n:'？？？'}<br><b>${open?(done?'★クリア':`${Math.min(S.prog[L.i],n)}/${n}`):''}</b></div>`});
- h+=`<canvas class="px bob" id="wHero"></canvas>`;
+ h+=`<div class="bob" id="wHero"><canvas class="px"></canvas><canvas class="px pet"></canvas></div>`;
  w.insertAdjacentHTML('beforeend',h);
- w.querySelectorAll('.loc canvas').forEach(c=>draw(c,c.dataset.s,c.dataset.d?DUN[+c.dataset.d].ip:c.dataset.k==='gate'?{}:W.tile.shop));
- drawHero($('wHero'));Object.assign($('wHero').style,tilePos(D.CH[D.LIDX[S.at[S.w]]]));
+ w.querySelectorAll('.loc canvas').forEach(c=>draw(c,c.dataset.s,c.dataset.d?DUN[+c.dataset.d].ip:c.dataset.k==='gate'?{}:c.dataset.k==='pet'?W.tile.pet:W.tile.shop));
+ drawHeroW($('wHero'));Object.assign($('wHero').style,tilePos(D.CH[D.LIDX[S.at[S.w]]]));
  w.querySelectorAll('.loc').forEach(b=>b.onclick=()=>goLoc(+b.dataset.i));
  requestAnimationFrame(()=>{const ww=document.querySelector('.wwrap');const y=(D.CH[D.LIDX[S.at[S.w]]][1]+.5)/TH*w.clientHeight;ww.scrollTop=y-ww.clientHeight/2});
+ setTimeout(()=>{if(document.querySelector('.screen.on').id==='sWorld')petCheck()},60);
 }
 function goLoc(i){
  if(walking)return;const D=wdata(S.w),L=D.LOCS[i];
@@ -531,6 +579,7 @@ function goLoc(i){
 }
 function openLoc(i){const L=wdata(S.w).LOCS[i];
  if(L.t==='shop'){renderShop();show('sShop');return}
+ if(L.t==='pet'){petTab='room';renderPet();show('sPet');return}
  if(L.t==='gate'){dialog(`<h2>みなと</h2><p>ふねに のって<br>「<span id="gw"></span>」へ<br>${L.to>S.w?'しゅっこう する？':'かえる？'}</p>`,[['ふねに のる！',()=>gotoWorld(L.to)],['やめる']]);$('gw').textContent=WORLDS[L.to].n;return}
  const d=DUN[L.i],n=stagesOf(L.i).length;
  dialog(`<h2>${d.n}</h2><p>ステージ ${n}こ　うんどう ×${d.mult}${WORLDS[d.w].pt>1?`　ポイント ×${WORLDS[d.w].pt}`:''}<br>${isDone(L.i)?'★ぜんぶ クリアずみ！<br>（クリアした ステージは もう あそべないよ）':`いま ${Math.min(S.prog[L.i],n)}/${n}`}</p>`,[['はいる！',()=>{cd=L.i;walkFrom=null;renderMap();show('sMap')}],['やめる']]);
@@ -544,7 +593,7 @@ const mix=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-k
 function voyage(from,to,done){
  const ov=$('voy'),cv=$('voyC'),ph=document.querySelector('.phone');
  const Wd=92,Hd=Math.max(124,Math.round(Wd*ph.clientHeight/ph.clientWidth));cv.width=Wd;cv.height=Hd;const c=cv.getContext('2d');
- const hero=document.createElement('canvas');drawHero(hero);
+ const hero=document.createElement('canvas');drawHero(hero);const bd=buddy(),pet=bd?document.createElement('canvas'):null;if(bd)petDraw(pet,bd);
  const dir=to>from?1:-1,A=WORLDS[from],Z=WORLDS[to];
  $('voyCap').innerHTML=`ワールド${to+1}<br><b></b><br>へ しゅっこう！`;$('voyCap').querySelector('b').textContent=Z.n;
  ov.classList.add('on');bgmPlay('sail');[392,523,659].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*140));
@@ -568,7 +617,7 @@ function voyage(from,to,done){
   const bx=Math.round(Wd/2-11),by=Math.round(Hd*.62+Math.sin(sec*5)*1.5);
   c.save();if(dir<0){c.translate(Wd,0);c.scale(-1,1)}
   c.fillStyle='#ffffff';for(let i=0;i<8;i++){const x=bx-3-i*4-Math.floor(sec*20)%4;c.fillRect(x,by+3+(i%2),2,1)}
-  stamp(c,'sail',{},bx+3,by-15);c.drawImage(hero,bx+5,by-22);stamp(c,'hull',{},bx,by);
+  stamp(c,'sail',{},bx+3,by-15);c.drawImage(hero,bx+3,by-22);if(pet)c.drawImage(pet,bx+14,by-12+Math.round(Math.sin(sec*9))) ;stamp(c,'hull',{},bx,by);
   c.restore()};
  const end=()=>{if(fin)return;fin=true;ov.onclick=null;
   [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.1),i*90));setTimeout(()=>{ov.classList.remove('on');done()},250)};
@@ -594,14 +643,14 @@ function renderMap(){
  ST.forEach((s,k)=>{const p=pos(k),st=k<clear?'clear':k===clear?'now':'lock';
   h+=`<button class="node ${st} ${s.boss?'boss':''}" data-k="${k}" style="left:${p.x}%;top:${p.y}px" ${st==='lock'?'disabled':''} aria-label="ステージ${k+1}">${st==='clear'?'★':st==='lock'?'🔒':s.boss?'👑':k+1}</button>
   <div class="nlab" style="left:${p.x}%;top:${p.y+(s.boss?40:36)}px">${st==='lock'?'？？？':s.m}</div>`});
- h+=`<canvas class="px bob" id="mapHero"></canvas>`;
+ h+=`<div class="bob" id="mapHero"><canvas class="px"></canvas><canvas class="px pet"></canvas></div>`;
  $('mapIn').style.height=H+'px';$('mapIn').innerHTML=h;
  document.querySelectorAll('.deco').forEach(c=>draw(c,c.dataset.s,{g:AR[+c.dataset.a].dg,h:c.dataset.s==='lolly'?'#fff4e8':'#6a3a1a'}));
  document.querySelectorAll('.node:not([disabled])').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,st=ST[k];beep(700);
   if(k<clear){dialog(`<h2>★ クリアずみ</h2><p>${st.m}は もう たおしたよ！<br>つぎの ステージへ すすもう。</p>`,[['OK']]);return}
   const p0=(st.boss?30:10)*WORLDS[D.w].pt;
   dialog(`<h2>ステージ${k+1}${st.boss?' ボス':''}</h2><p>${st.m}</p><div class="win" style="text-align:left;font-size:14px;padding:8px 10px">ふつう（${p0}P）<br>${st.ex.map(e=>exTxt(exOf(cd,e,0))).join('<br>')}</div><div class="win" style="text-align:left;font-size:14px;padding:8px 10px;border-color:var(--red)">むずかしい（${Math.round(p0*1.5)}P）<br>${st.ex.map(e=>exTxt(exOf(cd,e,1))).join('<br>')}</div>`,[['ふつうで いく',()=>startBattle(k,0)],['むずかしいで いく！',()=>startBattle(k,1)],['やめる']]);$('db1').classList.remove('sub');$('db1').style.background='var(--red)'});
- const mh=$('mapHero');drawHero(mh);
+ const mh=$('mapHero');drawHeroW(mh);
  const place=k=>{const p=pos(Math.min(k,ST.length-1));mh.style.left=p.x+'%';mh.style.top=(p.y-26)+'px';return p};
  const target=Math.min(clear,ST.length-1);
  if(walkFrom!==null&&walkFrom<target){
@@ -611,7 +660,7 @@ function renderMap(){
  }else{walkFrom=null;const p=place(target);requestAnimationFrame(()=>{$('map').style.scrollBehavior='auto';$('map').scrollTop=p.y-$('map').clientHeight/2;$('map').style.scrollBehavior=''})}
  if(dunClear){dunClear=false;const nx=DUN[cd+1],endW=!nx||nx.w!==D.w;if(endW&&D.w===0){S.gateN=1;save()}
   setTimeout(()=>{if(!(actx&&actx.currentTime<fanEnd))[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*180));
-   dialog(`<h2>★ ダンジョン クリア！ ★</h2><p>${D.n}を せいは した！${!endW?`<br>ワールドに<br>「${nx.n}」が あらわれた！`:D.w===0?'<br>まおうを たおした！<br>みなとに ふしぎな<br>ふねが やってきた！':'<br>ケーキの だいまおうを たおした！<br>スイーツランドに へいわが もどった！<br>きみは でんせつの ゆうしゃだ！'}</p>`,[['ワールドへ',()=>{renderWorld();show('sWorld')}],['ここに のこる']])},600)}
+   dialog(`<h2>★ ダンジョン クリア！ ★</h2><p>${D.n}を せいは した！${!endW?`<br>ワールドに<br>「${nx.n}」が あらわれた！`:D.w===0?'<br>まおうを たおした！<br>みなとに ふしぎな<br>ふねが やってきた！':'<br>ケーキの だいまおうを たおした！<br>スイーツランドに へいわが もどった！<br>きみは でんせつの ゆうしゃだ！'}${petNews(cd)}</p>`,[['ワールドへ',()=>{renderWorld();show('sWorld')}],['ここに のこる']])},600)}
 }
 
 // ---------- こうかんじょ ----------
@@ -649,6 +698,161 @@ function renderHist(){
  $('hList').querySelectorAll('.hrow span').forEach((sp,i)=>sp.textContent=S.log[i].d);
 }
 
+// ---------- ペット ----------
+// need：この ばんごうの ダンジョンを クリアすると なかまに できる（-1 は さいしょから）
+const PET={
+ cat:{n:'ねこ',spr:'cat',pal:{g:'#a8acb8',t:'#5c6070',d:'#ffb0c0',q:'#ff9ab0',w:'#ffffff'},t:'sand',need:-1},
+ dog:{n:'いぬ',spr:'dog',pal:{g:'#e0883a',d:'#f6d2a0',q:'#ff8aa0',w:'#fff6e6'},t:'sheet',need:-1},
+ bun:{n:'うさぎ',spr:'bun',pal:{g:'#f0ece6',q:'#ff9ab0',w:'#ffffff'},t:'sheet',need:0},
+ peng:{n:'ペンギン',spr:'peng',pal:{d:'#2a3a5a',w:'#ffffff',y:'#f7b030',q:'#ff9ab0'},t:'sheet',need:1},
+ drg:{n:'ちびドラゴン',spr:'drg',pal:{g:'#4cc45a',w:'#a0f0b0',y:'#f7e090',q:'#ff9ab0'},t:'sand',need:2},
+ uni:{n:'ユニコーン',spr:'uni',pal:{g:'#ffffff',q:'#ee6fa8',y:'#f7d046'},t:'sand',need:3}};
+const SUP={
+ food:{n:'ごはん',spr:'bowl',pal:{g:'#d9433b',y:'#e0a050',n:'#8a5a30'},p:2,d:'どの ペットも たべられる ごはん'},
+ sand:{n:'ねこずな',spr:'bag',pal:{g:'#d8b070'},p:3},
+ sheet:{n:'ペットシート',spr:'sheetS',pal:{g:'#8ad0f0'},p:3}};
+const HPMAX=5,PETMAX=6,GIFT=3;
+const dnum=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const petOpen=sp=>PET[sp].need<0||isDone(PET[sp].need);
+const buddy=()=>S.pets.find(p=>p.id===S.buddy)||null;
+const cleanToday=p=>p.clean>=dnum();
+const fedToday=p=>(p.fed??dnum())>=dnum();
+const hearts=p=>'♥'.repeat(Math.max(0,p.hp))+'♡'.repeat(HPMAX-Math.max(0,p.hp));
+const usersOf=t=>Object.values(PET).filter(p=>p.t===t).map(p=>p.n).join('・');
+function drawHeroW(el){const [h,pc]=el.querySelectorAll('canvas');drawHero(h);const b=buddy();pc.hidden=!b;if(b)petDraw(pc,b)}
+// ♥が へると すこしずつ よわって みえる（いろが くすむ → ばんそうこう → ねむそうな め → なみだ）
+const EYES={cat:[3,10,5],dog:[3,10,6],bun:[3,10,6],peng:[4,9,5],drg:[3,10,5],uni:[4,10,5]};
+const BAND={cat:[8,3],dog:[8,4],bun:[8,4],peng:[8,3],drg:[8,3],uni:[7,4]};
+const MOOD=['','もう げんかい…','ぐったり…','げんきが ない','ちょっと つかれた','げんき いっぱい！'];
+function petDraw(cv,p){const P=PET[p.sp];draw(cv,P.spr,P.pal);const hp=Math.max(1,Math.min(HPMAX,p.hp));if(hp>=HPMAX)return;
+ const c=cv.getContext('2d'),W=cv.width,H=cv.height,img=c.getImageData(0,0,W,H),d=img.data,f=[0,.75,.55,.35,.15][hp];
+ for(let i=0;i<d.length;i+=4){if(!d[i+3]||d[i]+d[i+1]+d[i+2]<120)continue;const l=(d[i]+d[i+1]+d[i+2])/3,dk=1-f*.3;for(let j=0;j<3;j++)d[i+j]=(d[i+j]+(l-d[i+j])*f)*dk}
+ c.putImageData(img,0,0);
+ const px=(x,y,col)=>{c.fillStyle=col;c.fillRect(x,y,1,1)},at=(x,y)=>{const q=c.getImageData(x,y,1,1).data;return `rgb(${q[0]},${q[1]},${q[2]})`};
+ const [lx,rx,ey]=EYES[p.sp]||EYES.cat,[bx,by]=BAND[p.sp]||BAND.cat,K='#1a1423';
+ px(bx,by,'#f2d6b0');px(bx+1,by,'#c89a70');px(bx+1,by+1,'#c89a70');px(bx+2,by+1,'#f2d6b0');
+ if(hp<=3){const L=at(lx-1,ey),R=at(rx+1,ey);px(lx,ey,L);px(rx,ey,R);px(14,ey-2,'#9ad8ff');px(14,ey-1,'#9ad8ff')}
+ if(hp<=2){const L=at(lx-1,ey+1),R=at(rx+1,ey+1);px(lx,ey+1,L);px(rx,ey+1,R);[lx-1,lx,rx,rx+1].forEach(x=>px(x,ey+1,K));
+  [lx+1,lx+3].forEach(x=>{px(x,ey-2,'#7a7ad8');px(x,ey-1,'#7a7ad8')});px(3,H-4,'#f2d6b0');px(4,H-4,'#c89a70');px(4,H-3,'#f2d6b0')}
+ if(hp<=1){px(lx,ey+2,'#7ac8ff');px(lx,ey+3,'#7ac8ff');px(rx,ey+2,'#7ac8ff')}}
+// トイレは とりかえない ひが つづくと どんどん よごれる
+const dirtOf=p=>Math.min(3,Math.max(0,dnum()-p.clean));
+const DIRT=['トイレ ピカピカ！','トイレが よごれてきた','トイレが くさい…','トイレが ドロドロ…'];
+function toiletDraw(cv,p){const t=PET[p.sp].t,lv=dirtOf(p);cv.width=18;cv.height=10;const c=cv.getContext('2d');c.clearRect(0,0,18,10);
+ const a=t==='sand'?['#ecdcac','#dcc488','#c4aa6a','#a08a52'][lv]:['#f4f8ff','#ecead0','#ddd49a','#c2b268'][lv];
+ stamp(c,t==='sand'?'tSand':'tSheet',{a,b:'#5a8ad0',w:'#9ad8f8'},1,5);
+ const px=(x,y,col)=>{c.fillStyle=col;c.fillRect(x,y,1,1)};
+ [[5,6],[12,7],[8,7],[3,6],[14,6],[10,6]].slice(0,[0,2,4,6][lv]).forEach(([x,y])=>{px(x,y,'#7a5230');px(x+1,y,'#9a6a40')});
+ if(lv>=2)[4,9,14].forEach(x=>{px(x,0,'#9ac040');px(x+1,1,'#9ac040');px(x,2,'#9ac040');px(x+1,3,'#9ac040')});
+ if(lv>=3)[[2,1],[7,0],[12,2],[16,0]].forEach(([x,y])=>px(x,y,'#a0a0b0'))}
+function bowlDraw(cv,fed){draw(cv,'bowl',SUP.food.pal);if(!fed)cv.getContext('2d').clearRect(0,0,cv.width,3)}
+// ごはん・トイレ それぞれ、しなかった ひが すぎるたびに HP が 1 へる（した つぎの ひ までは だいじょうぶ）
+function petTick(){const t=dnum(),gone=[];let ch=false;
+ S.pets.forEach(p=>{
+  if(p.fed==null){p.fed=t;p.fpen=0;ch=true}
+  for(const [k,pk] of [['clean','pen'],['fed','fpen']]){const miss=Math.max(0,t-p[k]-1);p[pk]=p[pk]||0;if(miss>p[pk]){p.hp-=miss-p[pk];p[pk]=miss;ch=true}}
+  if(p.hp<=0)gone.push(p)});
+ if(gone.length){S.pets=S.pets.filter(p=>!gone.includes(p));gone.forEach(p=>S.rip.unshift({n:p.name,sp:p.sp,t:now()}));S.rip=S.rip.slice(0,30);if(!buddy())S.buddy=null}
+ if(ch||gone.length)save();
+ return gone}
+const goPetRoom=()=>goLoc(wdata(S.w).LOCS.findIndex(L=>L.t==='pet'));
+// おせわが なくて ♥が なくなった ペットは でていく（つぎに ひらいた ときに おしらせ）
+function goneDlg(gone){beep(220,.3);setTimeout(()=>beep(165,.4),300);
+ dialog(`<h2>かなしい おしらせ</h2><p>${gone.map(p=>`${PET[p.sp].n}の ${esc(p.name)}は<br>でていきました…`).join('<br><br>')}<br><br>ごはんや トイレの おせわが なくて<br>さびしかったみたい。<br>ペットは まいにち おせわ しようね。</p>`,[['わかった']])}
+function petCheck(){
+ if($('dlg').classList.contains('on'))return;
+ const gone=petTick();
+ if(gone.length){goneDlg(gone);return}
+ if(!S.petIntro){S.petIntro=1;save();[523,659,784].forEach((f,j)=>setTimeout(()=>beep(f,.12),j*120));
+  dialog('<h2>ペットの おへやが できた！</h2><p>ワールドに「ペットの おへや」が<br>あらわれたよ。<br>ペットを なかまに して、<br>いっしょに ぼうけん しよう！<br><small>ごはんと トイレの おせわを わすれないでね</small></p>',[['いってみる',goPetRoom],['あとで']]);return}
+ const weak=S.pets.filter(p=>p.hp<=2);
+ if(weak.length&&S.petWarn!==dnum()){S.petWarn=dnum();save();beep(300,.2);
+  dialog(`<h2>ペットが ぐったり…</h2><p>${weak.map(p=>`${esc(p.name)} <span class="hearts">${hearts(p)}</span>`).join('<br>')}<br>はやく ごはんと トイレの<br>おせわを してあげよう！</p>`,[['おへやへ いく',goPetRoom],['あとで']])}}
+
+// そつぎょう：ペットを しあわせに みおくる。then は そのあとに すること
+function graduate(p,then){
+ dialog(`<h2><span id="gn"></span>を<br>そつぎょう させる？</h2><p>そつぎょうした ペットは<br>おへやから いなくなって、<br>あたらしい おうちで くらすよ。<br>もとには もどせません。</p>`,[['そつぎょう させる',()=>{
+  S.pets=S.pets.filter(x=>x!==p);S.grad.unshift({n:p.name,sp:p.sp,t:now()});S.grad=S.grad.slice(0,30);if(!buddy())S.buddy=null;save();
+  [784,988,1175,1568].forEach((f,j)=>setTimeout(()=>beep(f,.15),j*160));renderPet();
+  dialog(`<h2>🎓 そつぎょう おめでとう！</h2><canvas class="px" id="gC" style="width:84px;align-self:center"></canvas><p><span id="gn2"></span>、いままで ありがとう！<br>あたらしい おうちでも げんきでね。</p>`,[['またね！',then]]);
+  draw($('gC'),PET[p.sp].spr,PET[p.sp].pal);$('gn2').textContent=p.name}],['やめる']]);
+ $('gn').textContent=p.name}
+function adopt(k){const P=PET[k];
+ nameDialog(`${P.n}に なまえを つけよう`,P.n,v=>{const t=dnum();
+  const p={id:Date.now(),sp:k,name:v,hp:HPMAX,clean:t,pen:0,fed:t,fpen:0};S.pets.push(p);S.sup[P.t]+=GIFT;S.sup.food+=GIFT;if(!buddy())S.buddy=p.id;save();
+  [523,659,784,1046].forEach((f,j)=>setTimeout(()=>beep(f,.15),j*150));petTab='room';renderPet();
+  dialog(`<h2><span id="pn"></span>が<br>なかまに なった！</h2><p>プレゼント：ごはん ×${GIFT}・${SUP[P.t].n} ×${GIFT}<br>きょうの ぶんは もう すんでるよ。<br>あしたから まいにち<br>ごはんと トイレの おせわを してね。</p>`,[['よろしくね！']]);$('pn').textContent=v})}
+
+let petTab='room';
+function renderPet(){
+ const gone=petTick();
+ $('ppNow').textContent=S.pp+'PP';
+ $('supNow').innerHTML=`ごはん ×${S.sup.food}<br>ねこずな ×${S.sup.sand}<br>ペットシート ×${S.sup.sheet}`;
+ ['room','shop','new'].forEach(t=>$('pt_'+t).classList.toggle('on',petTab===t));
+ const box=$('petBody');let h='';
+ const memo=(title,list,mark)=>list.length?`<div class="win"><h2 style="font-size:16px">${title}</h2><p class="tip" style="margin:0">${list.map(r=>`${mark} ${esc(r.n)}（${(PET[r.sp]||{n:''}).n}） ${r.t}`).join('<br>')}</p></div>`:'';
+ if(petTab==='room'){
+  h+=`<div class="proom">${S.pets.map((p,i)=>`<canvas class="px ${p.hp>2?'bob':''}" data-p="${i}"></canvas>`).join('')}</div>`;
+  if(!S.pets.length)h+='<p class="tip">まだ ペットが いないよ。<br>「なかまに」から えらんでね！</p>';
+  h+=S.pets.map((p,i)=>{const P=PET[p.sp],ok=cleanToday(p),fd=fedToday(p),bd=S.buddy===p.id;
+   return `<div class="win pcard"><div class="pinfo"><canvas class="px" data-p="${i}"></canvas><div><h3>${esc(p.name)}${bd?' （いっしょ）':''}</h3><p>${P.n}</p><div class="hearts" aria-label="HP ${p.hp}/${HPMAX}">${hearts(p)}</div><p class="mood">${MOOD[Math.max(1,Math.min(HPMAX,p.hp))]}</p>
+    <div class="pspot"><canvas class="px" data-tl="${i}" aria-hidden="true"></canvas><canvas class="px" data-bw="${i}" aria-hidden="true"></canvas></div>
+    <p class="${fd?'ok':'ng'}">${fd?'ごはん たべた！':'おなか すいた…'}</p><p class="${ok?'ok':'ng'}">${DIRT[dirtOf(p)]}</p></div></div>
+   <div class="pbtns"><button data-fd="${i}" ${fd?'disabled':''}>${fd?'ごはん OK':S.sup.food?'ごはんを あげる':'ごはんが ない'}</button><button data-cl="${i}" ${ok?'disabled':''}>${ok?'トイレ OK':S.sup[P.t]?'トイレ とりかえ':SUP[P.t].n+'が ない'}</button>
+   <button class="${bd?'eq':''}" data-bd="${i}">${bd?'おるすばん':'つれていく'}</button><button class="sub" data-nm="${i}">なまえ</button><button class="sub grad" data-gr="${i}" style="grid-column:1/3">🎓 そつぎょう</button></div></div>`}).join('');
+  if(S.pets.length)h+=`<p class="note">ごはんと トイレは まいにち おせわ しよう。<br>わすれると ♥が へって、<br>ぜんぶ なくなると でていっちゃう。<br>ぼうけんに つれていけるのは 1ぴき だけ。</p>`;
+  h+=memo('🎓 そつぎょうした ペット',S.grad,'🎓')+memo('でていった ペット',S.rip,'・');
+ }else if(petTab==='shop'){
+  h+=Object.entries(SUP).map(([k,u])=>`<div class="win item"><canvas class="px" data-su="${k}"></canvas><div><h3>${u.n}</h3><p>${u.d||usersOf(k)+'の トイレ'}。<br>もっている：${S.sup[k]}こ</p><div class="pr">${u.p}PP</div></div><div class="pbtn"><button data-buy="${k}" data-n="1" ${S.pp<u.p?'disabled':''}>${S.pp<u.p?'たりない':'1こ かう'}</button><button data-buy="${k}" data-n="5" ${S.pp<u.p*5?'disabled':''}>5こ ${u.p*5}PP</button></div></div>`).join('')
+   +'<p class="note">ペットポイント（PP）は クエストを クリアすると もらえるよ。<br>ふつう 2PP・ボス 5PP。むずかしいと もっと もらえる！</p>';
+ }else{
+  const full=S.pets.length>=PETMAX;
+  if(full)h+=`<p class="tip">ペットは ${PETMAX}ひき まで。<br>だれかが そつぎょう すると、<br>あたらしい ペットを いれられるよ。</p>`;
+  h+=Object.entries(PET).map(([k,P])=>{const op=petOpen(k);
+   return `<div class="win item"><canvas class="px ${op?'':'lockp'}" data-sp="${k}"></canvas><div><h3>${op?P.n:'？？？'}</h3><p>${op?`トイレ：${SUP[P.t].n}`:`「${DUN[P.need].n}」を<br>クリアすると なかまに できる`}</p></div>${op?`<button data-ad="${k}">${full?'いれかえる':'なかまに する'}</button>`:'<span>🔒</span>'}</div>`}).join('')
+   +`<p class="note">なかまに すると ごはん ${GIFT}こと<br>トイレ ${GIFT}こを プレゼント！</p>`;
+ }
+ box.innerHTML=h;
+ box.querySelectorAll('canvas[data-p]').forEach(c=>petDraw(c,S.pets[+c.dataset.p]));
+ box.querySelectorAll('canvas[data-tl]').forEach(c=>toiletDraw(c,S.pets[+c.dataset.tl]));
+ box.querySelectorAll('canvas[data-bw]').forEach(c=>bowlDraw(c,fedToday(S.pets[+c.dataset.bw])));
+ box.querySelectorAll('canvas[data-su]').forEach(c=>{const u=SUP[c.dataset.su];draw(c,u.spr,u.pal)});
+ box.querySelectorAll('canvas[data-sp]').forEach(c=>{const P=PET[c.dataset.sp];draw(c,P.spr,P.pal)});
+ const noSup=k=>{beep(200,.15);dialog(`<h2>${SUP[k].n}が ないよ</h2><p>「おみせ」で ペットポイントを つかって かおう！</p>`,[['おみせへ',()=>{petTab='shop';renderPet()}],['やめる']])};
+ const care=(p,msg,up)=>{save();renderPet();dialog(`<h2>${msg}</h2><p><span id="pn"></span>が よろこんでいる！${up?'<br>♥が 1つ ふえた！':''}</p>`,[['OK']]);$('pn').textContent=p.name};
+ box.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{const p=S.pets[+b.dataset.fd];
+  if(!S.sup.food){noSup('food');return}
+  S.sup.food--;p.fed=dnum();p.fpen=0;const up=p.hp<HPMAX;p.hp=Math.min(HPMAX,p.hp+1);
+  [523,659,523,784].forEach((f,j)=>setTimeout(()=>beep(f,.07),j*100));care(p,'もぐもぐ… おいしい！',up)});
+ box.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{const p=S.pets[+b.dataset.cl],t=PET[p.sp].t;
+  if(!S.sup[t]){noSup(t);return}
+  S.sup[t]--;p.clean=dnum();p.pen=0;const up=p.hp<HPMAX;p.hp=Math.min(HPMAX,p.hp+1);
+  [784,988,1175].forEach((f,j)=>setTimeout(()=>beep(f,.08),j*90));care(p,'ピカピカ！',up)});
+ box.querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>{const p=S.pets[+b.dataset.bd];S.buddy=S.buddy===p.id?null:p.id;save();beep(700);renderPet()});
+ box.querySelectorAll('[data-nm]').forEach(b=>b.onclick=()=>{const p=S.pets[+b.dataset.nm];
+  nameDialog('なまえを かえる',p.name,v=>{p.name=v;save();beep(880);renderPet()})});
+ box.querySelectorAll('[data-gr]').forEach(b=>b.onclick=()=>graduate(S.pets[+b.dataset.gr]));
+ box.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const k=b.dataset.buy,n=+b.dataset.n,u=SUP[k];if(S.pp<u.p*n)return;
+  S.pp-=u.p*n;S.sup[k]+=n;save();[660,880].forEach((f,j)=>setTimeout(()=>beep(f,.1),j*110));renderPet()});
+ box.querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>{const k=b.dataset.ad;
+  if(S.pets.length<PETMAX){adopt(k);return}
+  // いっぱいの ときは、だれを そつぎょう させるか えらぶ
+  dialog(`<h2>だれと いれかえる？</h2><p>そつぎょう する ペットを えらんでね。<br>そのあと ${PET[k].n}が なかまに なるよ。</p>`,
+   S.pets.map(p=>[`🎓 ${esc(p.name)}（${PET[p.sp].n}）`,()=>graduate(p,()=>adopt(k))]).concat([['やめる']]));
+  $('dlgBody').querySelectorAll('button').forEach((x,i)=>{if(i<S.pets.length)x.classList.remove('sub')})});
+ if(gone.length)goneDlg(gone);
+}
+function nameDialog(title,def,cb){
+ dialog(`<h2>${title}</h2><input id="petNm" type="text" maxlength="8" autocomplete="off" aria-label="なまえ">`,[['けってい',()=>{const v=$('petNm').value.trim().slice(0,8)||def;cb(v)}],['やめる']]);
+ $('petNm').value=def;setTimeout(()=>{const i=$('petNm');if(i){i.focus();i.select()}},50)}
+$('pt_room').onclick=()=>{petTab='room';beep(600);renderPet()};
+$('pt_shop').onclick=()=>{petTab='shop';beep(600);renderPet()};
+$('pt_new').onclick=()=>{petTab='new';beep(600);renderPet()};
+
+
+const petNews=d=>{const np=Object.values(PET).filter(p=>p.need===d);return np.length?`<br><br>ペットの おへやで<br>「${np.map(p=>p.n).join('・')}」が<br>なかまに できるように なった！`:''};
+
 // ---------- バトル ----------
 function startBattle(k,hard=0){
  if(k!==S.prog[cd])return;
@@ -659,6 +863,7 @@ function startBattle(k,hard=0){
  $('mName').textContent=s.m+(s.boss?' （ボス）':'')+(hard?' ★むずかしい':'');
  drawHero($('heroC'));draw($('monC'),s.sp,s.pal);$('monC').className='px';
  $('monC').style.width=(s.boss?170:130)+'px';
+ {const bd=buddy(),pc=$('petC');pc.hidden=!bd;if(bd){petDraw(pc,bd);pc.style.animation=bd.hp<=2?'none':''}}
  show('sBattle');dialog(`<h2>${s.m}が あらわれた！</h2><p>${list.map(e=>`${e.n} ${e.c}${e.t==='rep'?'かい':'びょう'}`).join('<br>')}<br>で たおそう！</p>`,[['たたかう！',setStep]]);
 }
 function setStep(){
@@ -687,12 +892,13 @@ function win(){
  const fin=B.s.boss&&B.k===stagesOf(cd).length-1&&cd===lastOf(DUN[cd].w);
  if(fin)fanfare(DUN[cd].w);else [660,880,1100].forEach((f,i)=>setTimeout(()=>beep(f,.15),i*150));
  const before=lvOf(S.xp),gx=B.total*2+(B.s.boss?20:0),gc=Math.round((B.s.boss?30:10)*(B.hard?1.5:1)*WORLDS[DUN[cd].w].pt);
- S.xp+=gx;S.coin+=gc;S.done++;addLog(`${B.s.m}を たおした${B.hard?'（むずかしい）':''}`,gc);
+ const gp=(B.s.boss?5:2)+(B.hard?(B.s.boss?2:1):0),bd=buddy();
+ S.xp+=gx;S.coin+=gc;S.pp+=gp;S.done++;addLog(`${B.s.m}を たおした${B.hard?'（むずかしい）':''}`,gc);
  if(B.k===S.prog[cd]){walkFrom=S.prog[cd];S.prog[cd]++;if(S.prog[cd]===stagesOf(cd).length)dunClear=true}
  const y=new Date(Date.now()-864e5).toLocaleDateString('ja-JP');
  if(S.last!==today()){S.streak=S.last===y?S.streak+1:1;S.last=today()}
  save();const up=lvOf(S.xp)>before;
- setTimeout(()=>dialog(`<h2>${B.s.m}を たおした！</h2><p>けいけんち +${gx}<br>ポイント +${gc}${up?`<br><b style="color:var(--gold)">レベルアップ！ Lv${lvOf(S.xp)}になった！</b>`:''}</p>`,[['マップへ',()=>{renderMap();show('sMap')}]]),900);
+ setTimeout(()=>dialog(`<h2>${B.s.m}を たおした！</h2><p>けいけんち +${gx}<br>ポイント +${gc}<br>ペットポイント +${gp}${bd?`<br>${esc(bd.name)}も よろこんでいる！`:''}${up?`<br><b style="color:var(--gold)">レベルアップ！ Lv${lvOf(S.xp)}になった！</b>`:''}</p>`,[['マップへ',()=>{renderMap();show('sMap')}]]),900);
 }
 $('runBtn').onclick=()=>{clearInterval(timer);dialog('<h2>にげる？</h2><p>やすみたい ときは<br>むりしないで だいじょうぶ！</p>',[['マップへ もどる',()=>{renderMap();show('sMap')}],['たたかいを つづける',()=>{if(B.running){timer=setInterval(hit,1000)}}]])};
 
@@ -707,7 +913,7 @@ function renderSet(){drawHero($('prevC'));$('nameIn').value=S.name||'';
  document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{S.color=+b.dataset.i;beep(700);renderSet()})}
 const cur=()=>document.querySelector('.screen.on').id;
 const openSet=from=>{back=from;if(!S.gender)S.gender='boy';renderSet();show('sSet')};
-const goBack=id=>{if(id==='sWorld')renderWorld();if(id==='sMap')renderMap();if(id==='sShop')renderShop();show(id)};
+const goBack=id=>{if(id==='sWorld')renderWorld();if(id==='sMap')renderMap();if(id==='sShop')renderShop();if(id==='sPet')renderPet();show(id)};
 $('gBoy').onclick=()=>{S.gender='boy';beep(700);renderSet()};
 $('gGirl').onclick=()=>{S.gender='girl';beep(700);renderSet()};
 // ---------- おうちのひと ----------
@@ -776,7 +982,7 @@ $('tabEq').onclick=()=>{shopTab='eq';beep(600);renderShop()};
 $('tabRw').onclick=()=>{shopTab='rw';beep(600);renderShop()};
 $('pt').onclick=()=>{const c=cur();if(c!=='sHist')histBack=c;beep(700);renderHist();show('sHist')};
 $('histBack').onclick=()=>goBack(histBack);
-$('toWorld1').onclick=$('toWorld2').onclick=()=>{beep(500);renderWorld();show('sWorld')};
+$('toWorld1').onclick=$('toWorld2').onclick=$('toWorld3').onclick=()=>{beep(500);renderWorld();show('sWorld')};
 // ---------- バックアップ ----------
 const bkHash=t=>{let h=0x811c9dc5;const k='uq-salt-26'+t;for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16).padStart(8,'0')};
 const bkDays=()=>ROOT.lastBk?Math.floor((Date.now()-new Date(ROOT.lastBk))/864e5):null;
@@ -920,7 +1126,7 @@ function bgmPlay(name){
    else{const n=c.n[c.i];if(n.f)tone(c.k,n.f,c.v,c.t,n.l*st);c.t+=n.l*st;c.i=(c.i+1)%c.n.length}}}};
  tick();mus.tm=setInterval(tick,40);
 }
-const BGM_OF={sTitle:'world',sPlayers:'world',sWorld:'world',sMap:'dungeon',sShop:'shop'};
+const BGM_OF={sTitle:'world',sPlayers:'world',sWorld:'world',sMap:'dungeon',sShop:'shop',sPet:'shop'};
 const bgmFor=id=>{const b=id==='sBattle'?(B&&B.s&&B.s.boss?'boss':'battle'):BGM_OF[id];return b&&S.w===1&&id!=='sTitle'&&id!=='sPlayers'&&TR[b+'2']?b+'2':b};
 document.addEventListener('pointerdown',()=>{try{const c=ac();if(c.state==='suspended')c.resume().then(()=>{if(mus.want&&!mus.name)bgmPlay(mus.want)});else if(mus.want&&!mus.name)bgmPlay(mus.want)}catch(e){}},true);
 document.addEventListener('visibilitychange',()=>{if(!actx)return;try{document.hidden?actx.suspend():actx.resume()}catch(e){}});
