@@ -303,18 +303,18 @@ function draw(cv,name,pal){const rows=SPR[name];cv.width=rows[0].length;cv.heigh
 
 // ---------- データ ----------
 const EX={
- squat:{n:'スクワット',t:'rep',c:20,tip:'あしを かたはばに ひらいて、いすに すわるように ゆっくり しゃがもう。'},
- jump:{n:'その場ジャンプ',t:'rep',c:20,j:1,tip:'ぴょんぴょん とぼう。ひざを やわらかく つかってね。'},
- run:{n:'その場かけあし',t:'sec',c:30,tip:'ももを たかく あげて、うでも ふって はしろう！'},
- arm:{n:'うでまわし',t:'rep',c:20,tip:'りょううでを おおきく まえに ぐるん。'},
- leg:{n:'かたあしだち',t:'sec',c:20,max:60,tip:'ふらふらしても だいじょうぶ。かべの ちかくで やろう。'},
- stretch:{n:'バンザイのび',t:'rep',c:5,tip:'うでを うえに ぐーんと のばして、3つ かぞえよう。'},
- frog:{n:'カエルジャンプ',t:'rep',c:8,j:1,tip:'しゃがんで、まえに ぴょーん！ まわりに ものが ないか みてね。'},
- crunch:{n:'ふっきん',t:'rep',c:10,tip:'あおむけで ひざを たてて、おへそを のぞきこむように せなかを すこし まるめよう。くびを ひっぱらないでね。'},
- plank:{n:'プランク',t:'sec',c:20,max:60,tip:'ひじと つまさきで からだを まっすぐ ささえよう。おしりが あがったり さがったり しないように。'},
- bike:{n:'じてんしゃこぎ',t:'sec',c:20,max:60,tip:'あおむけで あしを うかせて、じてんしゃを こぐように ぐるぐる まわそう。'},
- boat:{n:'ボートのポーズ',t:'sec',c:10,max:30,tip:'すわって ひざを まげたまま あしを うかせ、からだで V の かたちを つくろう。てを まえに のばしても OK。'},
- star:{n:'ほしジャンプ',t:'rep',c:20,j:1,tip:'とびながら てあしを ひろげて ほしの かたちに！'}};
+ squat:{n:'スクワット',t:'rep',c:30,tip:'あしを かたはばに ひらいて、いすに すわるように ゆっくり しゃがもう。'},
+ jump:{n:'その場ジャンプ',t:'rep',c:30,j:1,tip:'ぴょんぴょん とぼう。ひざを やわらかく つかってね。'},
+ run:{n:'その場かけあし',t:'sec',c:45,tip:'ももを たかく あげて、うでも ふって はしろう！'},
+ arm:{n:'うでまわし',t:'rep',c:30,tip:'りょううでを おおきく まえに ぐるん。'},
+ leg:{n:'かたあしだち',t:'sec',c:30,max:90,tip:'ふらふらしても だいじょうぶ。かべの ちかくで やろう。'},
+ stretch:{n:'バンザイのび',t:'rep',c:8,tip:'うでを うえに ぐーんと のばして、3つ かぞえよう。'},
+ frog:{n:'カエルジャンプ',t:'rep',c:12,j:1,tip:'しゃがんで、まえに ぴょーん！ まわりに ものが ないか みてね。'},
+ crunch:{n:'ふっきん',t:'rep',c:15,tip:'あおむけで ひざを たてて、おへそを のぞきこむように せなかを すこし まるめよう。くびを ひっぱらないでね。'},
+ plank:{n:'プランク',t:'sec',c:30,max:90,tip:'ひじと つまさきで からだを まっすぐ ささえよう。おしりが あがったり さがったり しないように。'},
+ bike:{n:'じてんしゃこぎ',t:'sec',c:30,max:90,tip:'あおむけで あしを うかせて、じてんしゃを こぐように ぐるぐる まわそう。'},
+ boat:{n:'ボートのポーズ',t:'sec',c:15,max:45,tip:'すわって ひざを まげたまま あしを うかせ、からだで V の かたちを つくろう。てを まえに のばしても OK。'},
+ star:{n:'ほしジャンプ',t:'rep',c:30,j:1,tip:'とびながら てあしを ひろげて ほしの かたちに！'}};
 // ---------- ダンジョン（4ダンジョン × 4エリア × 6ステージ） ----------
 // エリア：なまえ, はいけい, じめん, じめんのふち, かざり, かざりの いろ, [ざこ5ひき], ボス
 const A=(n,bg,gd,ge,deco,dg,mobs,boss)=>({n,bg,gd,ge,deco,dg,mobs,boss});
@@ -465,7 +465,7 @@ function goLoc(i){
 function openLoc(i){const L=LOCS[i];
  if(L.t==='shop'){renderShop();show('sShop');return}
  const d=DUN[L.i],n=stagesOf(L.i).length;
- dialog(`<h2>${d.n}</h2><p>ステージ ${n}こ　うんどう ×${d.mult}<br>${isDone(L.i)?'★クリアずみ。また あそべるよ！':`いま ${Math.min(S.prog[L.i],n)}/${n}`}</p>`,[['はいる！',()=>{cd=L.i;walkFrom=null;renderMap();show('sMap')}],['やめる']]);
+ dialog(`<h2>${d.n}</h2><p>ステージ ${n}こ　うんどう ×${d.mult}<br>${isDone(L.i)?'★ぜんぶ クリアずみ！<br>（クリアした ステージは もう あそべないよ）':`いま ${Math.min(S.prog[L.i],n)}/${n}`}</p>`,[['はいる！',()=>{cd=L.i;walkFrom=null;renderMap();show('sMap')}],['やめる']]);
 }
 
 // ---------- ダンジョンマップ ----------
@@ -490,6 +490,7 @@ function renderMap(){
  $('mapIn').style.height=H+'px';$('mapIn').innerHTML=h;
  document.querySelectorAll('.deco').forEach(c=>draw(c,c.dataset.s,{g:AR[+c.dataset.a].dg,h:'#6a3a1a'}));
  document.querySelectorAll('.node:not([disabled])').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,st=ST[k];beep(700);
+  if(k<clear){dialog(`<h2>★ クリアずみ</h2><p>${st.m}は もう たおしたよ！<br>つぎの ステージへ すすもう。</p>`,[['OK']]);return}
   const p0=st.boss?30:10;
   dialog(`<h2>ステージ${k+1}${st.boss?' ボス':''}</h2><p>${st.m}</p><div class="win" style="text-align:left;font-size:14px;padding:8px 10px">ふつう（${p0}P）<br>${st.ex.map(e=>exTxt(exOf(cd,e,0))).join('<br>')}</div><div class="win" style="text-align:left;font-size:14px;padding:8px 10px;border-color:var(--red)">むずかしい（${Math.round(p0*1.5)}P）<br>${st.ex.map(e=>exTxt(exOf(cd,e,1))).join('<br>')}</div>`,[['ふつうで いく',()=>startBattle(k,0)],['むずかしいで いく！',()=>startBattle(k,1)],['やめる']]);$('db1').classList.remove('sub');$('db1').style.background='var(--red)'});
  const mh=$('mapHero');drawHero(mh);
@@ -542,6 +543,7 @@ function renderHist(){
 
 // ---------- バトル ----------
 function startBattle(k,hard=0){
+ if(k!==S.prog[cd])return;
  const s=stagesOf(cd)[k],a=DUN[cd].areas[s.a];
  const list=s.ex.map(e=>exOf(cd,e,hard));const total=list.reduce((t,e)=>t+e.c,0);
  B={k,s,list,step:0,n:0,hp:total,total,running:false,hard};
