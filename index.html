@@ -93,6 +93,8 @@ body.w4{--win:#1a1a44;background:#05051a radial-gradient(circle at 50% 0,#3a2a7a
 .item{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px}
 .item canvas{width:48px;background:#0005;border-radius:4px}
 .item h3{margin:0;font-size:16px;font-weight:400}.item p{margin:0;font-size:13px;color:#cfd3ff}
+.shd{margin:10px 0 0;font-size:15px;font-weight:400;color:var(--gold)}
+.lockrow{display:flex;gap:10px;justify-content:center}.lockrow canvas{width:44px!important}
 .item .pr{color:var(--gold);font-size:15px}
 .item button{width:auto;min-height:44px;font-size:14px;padding:4px 10px}
 .item button.eq{background:var(--grn)}
@@ -524,7 +526,23 @@ const ITEMS=[
  {id:'shield',slot:'shield',spr:'shield',pal:{b:'#a0703a',y:'#d0a060'},n:'きの たて',p:10,d:'まるい いたの たて'},
  {id:'helm',slot:'head',spr:'helm',pal:{p:'#a0703a',l:'#d0a060',w:'#f0d090',y:'#6a4020'},n:'きの かぶと',p:10,d:'あたまを まもる きの かぶと'},
  {id:'cape',slot:'cape',spr:'cape',pal:{p:'#7a5a2a'},n:'きの マント',p:10,d:'きの かわで つくった マント'},
- {id:'crown',slot:'head',spr:'crown',n:'きんの かんむり',p:300,d:'おうさまの しるし',sp:1}];
+ {id:'crown',slot:'head',spr:'crown',n:'きんの かんむり',p:300,d:'おうさまの しるし',sp:1},
+ {w:0,id:'hsword',slot:'weapon',spr:'sword',pal:{e:'#d8e0f0',w:'#ffffff',y:'#f7d046',n:'#3a5bd0'},n:'ゆうしゃの つるぎ',p:100,d:'まおうを たおした あかし。ピカピカの はがね'},
+ {w:0,id:'hshield',slot:'shield',spr:'shield',pal:{b:'#3a5bd0',y:'#f7d046'},n:'ゆうしゃの たて',p:100,d:'きんの もようが はいった あおい たて'},
+ {w:0,id:'hhelm',slot:'head',spr:'helm',pal:{p:'#b8c0d0',l:'#ffffff',w:'#f7d046'},n:'ゆうしゃの かぶと',p:100,d:'ぎんいろに ひかる かぶと'},
+ {w:0,id:'hcape',slot:'cape',spr:'cape',pal:{p:'#c0302a'},n:'ゆうしゃの マント',p:100,d:'まっかな ゆうしゃの マント'},
+ {w:1,id:'csword',slot:'weapon',spr:'sword',pal:{e:'#ffffff',w:'#ff7ab0',y:'#ff7ab0',n:'#ffd0e6'},n:'キャンディ ソード',p:150,d:'あまい においの する ふしぎな つるぎ'},
+ {w:1,id:'cshield',slot:'shield',spr:'shield',pal:{b:'#c88a4a',y:'#f6dca0'},n:'クッキーの たて',p:150,d:'サクサクの おおきな クッキー'},
+ {w:1,id:'chelm',slot:'head',spr:'helm',pal:{p:'#fff4f0',l:'#ffffff',w:'#e8484f'},n:'ショートケーキ ぼうし',p:150,d:'いちごが のった ケーキの ぼうし'},
+ {w:1,id:'ccape',slot:'cape',spr:'cape',pal:{p:'#ffb0d8'},n:'わたあめ マント',p:150,d:'ふわふわ ピンクの マント'},
+ {w:2,id:'dsword',slot:'weapon',spr:'sword',pal:{e:'#f0ead0',w:'#ffffff',y:'#7a5a3a',n:'#5a3a1a'},n:'きょうりゅうの きば',p:200,d:'ティラノの きばで できた つるぎ'},
+ {w:2,id:'dshield',slot:'shield',spr:'shield',pal:{b:'#4a8a3a',y:'#a0d060'},n:'こうらの たて',p:200,d:'かたい きょうりゅうの こうら'},
+ {w:2,id:'dhelm',slot:'head',spr:'helm',pal:{p:'#a08a5a',l:'#f0e0b0',w:'#f0ead0'},n:'トリケラ かぶと',p:200,d:'つのが じまんの かぶと'},
+ {w:2,id:'dcape',slot:'cape',spr:'cape',pal:{p:'#2f8a34'},n:'ジャングル マント',p:200,d:'はっぱで あんだ マント'},
+ {w:3,id:'ssword',slot:'weapon',spr:'sword',pal:{e:'#6af0ff',w:'#ffffff',y:'#a0a0b0',n:'#4a4a5a'},n:'ビームソード',p:250,d:'ひかりの やいばが のびる みらいの つるぎ'},
+ {w:3,id:'sshield',slot:'shield',spr:'shield',pal:{b:'#2a2a6a',y:'#f7d046'},n:'ほしの たて',p:250,d:'よぞらと ほしの もようの たて'},
+ {w:3,id:'shelm',slot:'head',spr:'helm',pal:{p:'#e8e8f0',l:'#ffffff',w:'#6ac0ff'},n:'うちゅう ヘルメット',p:250,d:'うちゅうひこうしの ヘルメット'},
+ {w:3,id:'scape',slot:'cape',spr:'cape',pal:{p:'#4a2a8a'},n:'ぎんがの マント',p:250,d:'ぎんがの いろに かがやく マント'}];
 const REW=[
  {id:'tv',spr:'tv',n:'どうが・ゲーム 30ぷん',p:50,d:'すきな どうがや ゲームを 30ぷん'},
  {id:'yen',spr:'coin',n:'おこづかい 100えん',p:300,d:'100えん もらえる'},
@@ -731,7 +749,7 @@ function renderMap(){
  }else{walkFrom=null;const p=place(target);requestAnimationFrame(()=>{$('map').style.scrollBehavior='auto';$('map').scrollTop=p.y-$('map').clientHeight/2;$('map').style.scrollBehavior=''})}
  if(dunClear){dunClear=false;const nx=DUN[cd+1],endW=!nx||nx.w!==D.w;if(endW&&D.w===0){S.gateN=1;save()}
   setTimeout(()=>{if(!(actx&&actx.currentTime<fanEnd))[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*180));
-   dialog(`<h2>★ ダンジョン クリア！ ★</h2><p>${D.n}を せいは した！${!endW?`<br>ワールドに<br>「${nx.n}」が あらわれた！`:WTXT[D.w].clr}${petNews(cd)}</p>`,[['ワールドへ',()=>{renderWorld();show('sWorld')}],['ここに のこる']])},600)}
+   dialog(`<h2>★ ダンジョン クリア！ ★</h2><p>${D.n}を せいは した！${!endW?`<br>ワールドに<br>「${nx.n}」が あらわれた！`:WTXT[D.w].clr}${petNews(cd)}${cd===lastOf(D.w)&&ITEMS.some(i=>i.w===D.w)?'<br><br>こうかんじょに<br>あたらしい そうびが ならんだ！':''}</p>`,[['ワールドへ',()=>{renderWorld();show('sWorld')}],['ここに のこる']])},600)}
 }
 
 // ---------- こうかんじょ ----------
@@ -739,9 +757,12 @@ function renderShop(){
  drawHero($('shopHero'));updHud();
  $('tabEq').classList.toggle('on',shopTab==='eq');$('tabRw').classList.toggle('on',shopTab==='rw');
  if(shopTab==='rw'){renderRew();return}
- $('items').innerHTML=ITEMS.map(it=>{const own=S.own.includes(it.id),eq=S.eq[it.slot]===it.id;
+ $('items').innerHTML=ITEMS.map((it,ix)=>{const own=S.own.includes(it.id),eq=S.eq[it.slot]===it.id;
+  const first=it.w!=null&&(ix===0||ITEMS[ix-1].w!==it.w),hd=first?`<h3 class="shd">ワールド${it.w+1} クリアの そうび</h3>`:'';
+  if(it.w!=null&&!isDone(lastOf(it.w))&&!own){if(!first)return '';
+   return hd+`<div class="win item" style="grid-template-columns:1fr"><div class="lockrow">${ITEMS.filter(x=>x.w===it.w).map(x=>`<canvas class="px lockp" data-s="${x.spr}" data-id="${x.id}"></canvas>`).join('')}</div><p class="tip" style="margin:0;text-align:center">ワールド${it.w+1}「${WORLDS[it.w].n}」を<br>クリアすると こうかん できるよ</p></div>`}
   const btn=own?`<button class="${eq?'eq':''}" data-a="eq" data-id="${it.id}">${eq?'はずす':'つける'}</button>`:`<button data-a="buy" data-id="${it.id}" ${S.coin<it.p?'disabled':''}>${S.coin<it.p?'たりない':'こうかん'}</button>`;
-  return `<div class="win item"><canvas class="px" data-s="${it.spr}" data-id="${it.id}"></canvas><div><h3>${it.sp?'<span class="spb">とくべつ</span>':''}${it.n}${eq?' （そうびちゅう）':''}</h3><p>${it.d}</p><div class="pr">${own?'もっている':it.p+'P'}</div></div>${btn}</div>`}).join('')
+  return hd+`<div class="win item"><canvas class="px" data-s="${it.spr}" data-id="${it.id}"></canvas><div><h3>${it.sp?'<span class="spb">とくべつ</span>':''}${it.n}${eq?' （そうびちゅう）':''}</h3><p>${it.d}</p><div class="pr">${own?'もっている':it.p+'P'}</div></div>${btn}</div>`}).join('')
   +'<p class="note">そうびは みためが かわるよ。つよさは かわりません。</p>';
  $('items').querySelectorAll('.item canvas').forEach(c=>{const it=ITEMS.find(i=>i.id===c.dataset.id);draw(c,it.spr,it.pal||{})});
  $('items').querySelectorAll('.item button').forEach(b=>b.onclick=()=>{const it=ITEMS.find(i=>i.id===b.dataset.id);
